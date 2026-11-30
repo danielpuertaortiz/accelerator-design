@@ -600,6 +600,32 @@ Steps 3–5 are the fast loop. Steps 6–7 are occasional — when the dev wants
 4. ~~**Gemini latency and cost**~~ — Resolved. Gemini handles audio only (transcripts go to Bedrock). Audio tokenized at 32 tokens/second (~1,920 tokens/min). Gemini 3.8 Flash: input $1.50/1M tokens, output $7.50/1M tokens (incl. thinking). A 200-recording run with 3-min avg: ~2.4M–3.4M input tokens + ~300K output tokens (estimate — thinking tokens need measurement) ≈ $6. Promotional pricing through Dec 2026 is half. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. 9.5-hour per-prompt limit is well above any single conversation.
 5. ~~**Assertion extensibility**~~ — Addressed by the score matrix: devs add rows to the matrix, no code changes needed.
 
+## Migration path: skills to UI
+
+The skills architecture is designed so the core logic transfers to a standalone UI with minimal rework. The skills are thin wrappers — the real IP lives in agent prompts, data pipelines, and record schemas.
+
+### What carries over directly
+
+| Layer | Reuse | Why |
+|---|---|---|
+| **Agent prompts** | Direct | Scoring rubrics, calibration few-shot construction, assertion criteria, defect taxonomy — these are model instructions, not tied to the skill shell |
+| **Data pipeline logic** | Direct | Collectors, merge/correlation, PII detection flow, snapshot assembly. Becomes backend services or functions; logic is identical |
+| **Record schemas** | Direct | Test cases, eval runs, human baselines, reports. Same JSON structure regardless of frontend |
+| **Score matrix** | Direct | Editable config consumed by the scorer — whether edited as a YAML file or a UI form |
+
+### What needs adaptation
+
+| Layer | Change needed |
+|---|---|
+| **Orchestration** | Skills run synchronous pipelines (collect → merge → inventory → snapshot). A UI uses async workers with status callbacks. Same steps, different execution model |
+| **Interactive flows** | Inventory browsing and human baseline scoring become UI pages. Data contracts stay, presentation layer is new |
+| **Auth / session** | Skills piggyback on the dev tool's auth. A standalone UI needs its own auth layer |
+| **Report rendering** | Currently generates static HTML files. A UI renders directly in the app |
+
+### Estimated reuse
+
+~60–70% of total effort carries over. The main new work is the presentation layer, async orchestration, and auth. The prompts and schemas — the parts that took the most iteration to get right — transfer without changes.
+
 ## Future extensions
 
 - **Stratified sampling** — automated dataset refresh for high-volume production
