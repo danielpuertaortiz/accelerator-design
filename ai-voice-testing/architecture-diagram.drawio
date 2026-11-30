@@ -22,6 +22,21 @@
           <mxGeometry x="550" y="30" width="48" height="48" as="geometry"/>
         </mxCell>
 
+        <!-- ===== PII Provider (standalone, between sources and /build) ===== -->
+        <mxCell id="pii" value="&lt;b&gt;PII Provider&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;(pluggable)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;dashed=1;dashPattern=8 8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="50" width="170" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="pii-items" value="Contact Lens | Comprehend | Presidio" style="text;html=1;fontSize=9;fontColor=#666666;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="105" width="170" height="20" as="geometry"/>
+        </mxCell>
+        <!-- PII connects to AWS sources and to /build -->
+        <mxCell id="e-pii-aws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#E65100;" edge="1" source="pii" target="aws" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-pii-build" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#E65100;" edge="1" source="pii" target="build" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
         <!-- ===== /build — Data Collection ===== -->
         <mxCell id="build" value="&lt;b&gt;/build&lt;/b&gt; — Data Collection" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;verticalAlign=top;spacingTop=5;" vertex="1" parent="1">
           <mxGeometry x="150" y="170" width="900" height="140" as="geometry"/>
@@ -38,11 +53,8 @@
         <mxCell id="snap" value="Snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6c8ebf;" vertex="1" parent="build">
           <mxGeometry x="510" y="50" width="120" height="45" as="geometry"/>
         </mxCell>
-        <mxCell id="pii" value="PII Provider&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;(pluggable)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6c8ebf;dashed=1;dashPattern=8 8;" vertex="1" parent="build">
-          <mxGeometry x="700" y="35" width="160" height="65" as="geometry"/>
-        </mxCell>
-        <mxCell id="pii-items" value="Contact Lens | Comprehend | Presidio" style="text;html=1;fontSize=9;fontColor=#666666;align=center;" vertex="1" parent="build">
-          <mxGeometry x="700" y="100" width="160" height="25" as="geometry"/>
+        <mxCell id="env-note" value="Collectors handle env variation&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;(dev / QA / prod)&lt;/i&gt;" style="text;html=1;fontSize=9;fontColor=#666666;align=center;" vertex="1" parent="build">
+          <mxGeometry x="700" y="50" width="170" height="35" as="geometry"/>
         </mxCell>
         <!-- Build internal edges -->
         <mxCell id="e-col-mer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" source="collect" target="merge" parent="build">
@@ -52,9 +64,6 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e-inv-snap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;" edge="1" source="inv" target="snap" parent="build">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e-pii-snap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;" edge="1" source="pii" target="snap" parent="build">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
 

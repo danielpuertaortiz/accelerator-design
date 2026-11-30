@@ -75,6 +75,7 @@ Each evidence type has its own **collector** — an independent module that know
 1. Return a standard structured response per artifact
 2. Declare which evidence type it contributes (`"recording"`, `"transcript"`, `"trace"`)
 3. Support a date-range filter
+4. Handle environment variation — each collector manages its own environment-specific configuration (dev, QA, prod). Different environments may have different S3 buckets, CloudWatch log groups, Connect instances, or access credentials. The collector resolves these differences internally; the rest of the pipeline is environment-agnostic.
 
 **Collector response:**
 
@@ -334,12 +335,12 @@ The framework is designed to minimize external API costs by leveraging the dev t
 | Component | Cost approach | Per-run estimate (100 cases, 3 min avg) |
 |---|---|---|
 | **Bedrock text assertions** | Runs through the host dev tool (Claude Code, Kiro) — covered by existing subscription. No separate API calls. | $0 incremental |
-| **Gemini audio scoring** | External API — only cost with no subscription equivalent. ~$0.002/min of audio. | ~$0.60 |
+| **Gemini audio scoring** | External API — only cost with no subscription equivalent. Gemini 3.8 Flash: input $1.50/1M tokens, output $7.50/1M tokens (incl. thinking). Audio tokenized at 32 tokens/sec. Input per call: audio (~5,760 tokens for 3 min) + scoring prompt + calibration few-shot examples (audio only — transcripts go to Bedrock). ~1.2M–1.7M input tokens/100 cases. Output depends on thinking tokens — estimate ~150K/100 cases, measure during validation. | ~$3.00 |
 | **PII redaction** | One-time at dataset build. Contact Lens: $0 incremental (already enabled). Comprehend: ~$0.50–2 per build. | N/A (not per-run) |
 | **S3/CloudWatch APIs** | Metadata listing at dataset build. | Pennies |
 | **Human baseline** | Person-hours, no API cost. | N/A |
 
-**Per prompt iteration cost: under $1** when text assertions use the dev tool's subscription. Gemini audio is the only external spend. This compares to hours-to-days of manual testing per change.
+**Per prompt iteration cost: ~$3** when text assertions use the dev tool's subscription. Gemini audio is the only external spend (~$3.00 per 100 cases). Input cost is predictable; output cost (including thinking tokens) should be measured during initial validation runs. Promotional pricing through Dec 2026 is half these figures. This compares to hours-to-days of manual testing per change. Flash is likely sufficient for voice quality scoring since audio is paired with transcript context — validate with a small test during implementation. Free tier available for initial validation.
 
 ### Storage
 
@@ -557,7 +558,7 @@ Steps 3–5 are the fast loop. Steps 6–7 are occasional — when the dev wants
 1. ~~**Cross-account access**~~ — Resolved. Authentication is the collector's responsibility, not the framework's. Each collector handles its own login — via MCP browser-based login with user credentials, tokens, or whatever the source requires. This keeps the framework extensible: a new collector for a different account or provider just brings its own auth.
 2. ~~**Mixed-source datasets**~~ — Resolved. Multiple collectors feed into a single dataset by design — that's the point of the merge phase. Each collector contributes one evidence type from one source; merge correlates them by conversation ID. One constraint: a dataset uses a single correlation strategy (path-based ID, manifest, etc.) to keep merge deterministic. Mixing correlation strategies within one dataset risks ambiguous matches.
 3. ~~**Inter-rater reliability**~~ — Resolved. Single reviewer for now. The baseline is scored infrequently (initial calibration + occasional refresh), so multi-reviewer agreement and conflict resolution aren't worth the investment at this scale. Revisit if the team grows or baseline frequency increases.
-4. ~~**Gemini latency and cost**~~ — Resolved. Gemini tokenizes audio at ~32 tokens/second (~1,920 tokens/min). At Flash-tier pricing (~$0.002/min of audio), a 200-recording run with 3-min average conversations costs ~$1.15. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. Cost is negligible at this scale; 9.5-hour per-prompt limit is well above any single conversation.
+4. ~~**Gemini latency and cost**~~ — Resolved. Gemini handles audio only (transcripts go to Bedrock). Audio tokenized at 32 tokens/second (~1,920 tokens/min). Gemini 3.8 Flash: input $1.50/1M tokens, output $7.50/1M tokens (incl. thinking). A 200-recording run with 3-min avg: ~2.4M–3.4M input tokens + ~300K output tokens (estimate — thinking tokens need measurement) ≈ $6. Promotional pricing through Dec 2026 is half. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. 9.5-hour per-prompt limit is well above any single conversation.
 5. ~~**Assertion extensibility**~~ — Addressed by the score matrix: devs add rows to the matrix, no code changes needed.
 
 ## Future extensions
