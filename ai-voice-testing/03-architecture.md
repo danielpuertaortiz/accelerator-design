@@ -202,12 +202,12 @@ Each phase handles PII differently based on what it touches:
 |---|---|---|
 | **Collect** | Metadata only (URIs, timestamps, sizes) | No content fetched. Conversation IDs may embed caller identifiers (Connect contact IDs derive from phone numbers) — kept unredacted for correlation, never sent to models |
 | **Merge** | Metadata from collect | Correlates on conversation IDs — these must remain unredacted to match evidence across sources. After merge, the dataset uses internal `test_case_id`; original conversation IDs are dropped from the snapshot |
-| **Inventory** | Transcripts fetched on demand for dev browsing | Redacted at fetch time before display. If redaction fails for a transcript, the dev sees metadata only |
-| **Snapshot** | Full evidence (transcripts, traces, audio references) | Full redaction pass before assembly into the dataset. Artifacts that fail redaction are excluded with a logged reason |
+| **Inventory** | Transcripts fetched on demand for dev browsing | Collectors detect whether an upstream-redacted version exists (e.g., Contact Lens redacted transcript) and use it. If only unredacted content is available, the fallback provider redacts at fetch time. If neither works, the dev sees metadata only |
+| **Snapshot** | Full evidence (transcripts, traces, audio references) | Same detection logic: upstream-redacted artifacts used directly, others go through the fallback provider. Artifacts that can't be redacted by either path are excluded with a logged reason |
 
 Redaction is a gate at snapshot time: if an artifact can't be redacted, it doesn't enter the dataset. The build continues with remaining artifacts. A build where all artifacts fail redaction fails entirely.
 
-Execution traces (CloudWatch logs) go through the same redaction pass as transcripts — logs often contain customer data inline (names, account numbers in log messages).
+Execution traces (CloudWatch logs) have no upstream redaction — these always go through the fallback provider (Comprehend or Presidio). Logs often contain customer data inline (names, account numbers in log messages).
 
 ---
 
@@ -482,48 +482,87 @@ REPORT
 
 **Rule: no unredacted PII reaches any model, AI tool, or persisted dataset.**
 
-PII redaction is mandatory for dataset generation — the framework will not snapshot content without it. But the redaction provider is pluggable: the dev chooses which provider fits their environment.
+PII redaction is mandatory for dataset generation — the framework will not snapshot content without it.
 
-### Redaction providers
+### Upstream redaction (preferred)
 
-The framework supports pluggable PII redaction providers. Each provider implements the same contract (accept text, return redacted text with entity annotations). The dev configures which provider to use per deployment.
+The primary PII strategy relies on **upstream redaction** — tools like Contact Lens that redact content at asset generation time, before the framework ever touches it. Contact Lens produces both original and redacted versions of transcripts and audio. The framework reads only the redacted version.
+
+**The framework's job is detection, not redaction.** For upstream-redacted sources, collectors check whether the redacted version exists and use it. If only the original (unredacted) version is available, the artifact is treated as unredacted and routed to the pluggable fallback.
+
+Contact Lens is a prerequisite for the full framework on Connect deployments — without it, there are no stored transcripts at all (the AI agent's internal speech-to-text is not exposed as an artifact). Other voice platforms may have equivalent tools that redact at generation time; the framework treats any pre-redacted artifact the same way.
+
+### Pluggable fallback (for sources without upstream redaction)
+
+Some sources don't have upstream redaction — CloudWatch execution traces, non-Connect platforms, or Connect deployments where Contact Lens wasn't configured for a specific artifact type. For these, the framework plugs in an on-demand redaction provider at fetch time.
 
 | Provider | Text | Audio | Best for |
 |---|---|---|---|
-| **Contact Lens** | Pre-redacted transcript | PII segments replaced with silence | Connect deployments — zero extra work, covers both text and audio automatically post-call |
-| **Amazon Comprehend** | On-demand API redaction | No | Fallback for content Contact Lens doesn't cover (CloudWatch traces, non-Connect sources). 100 KB/request limit — oversized transcripts chunked automatically |
+| **Amazon Comprehend** | On-demand API redaction | No | CloudWatch traces, non-Connect sources. 100 KB/request limit — oversized transcripts chunked automatically |
 | **Presidio** (future) | On-demand, self-hosted | No | Teams needing no cloud dependency, custom entity recognizers, or on-prem requirements |
 
-**Layered approach:** Contact Lens pre-redacted artifacts are used when available (cheapest, covers audio). Comprehend handles everything else. The framework checks for pre-redacted content first, falls back to the configured provider.
+The fallback provider implements a standard contract (accept text, return redacted text with entity annotations). The dev configures which provider to use per deployment.
 
 ### Where PII appears
 
 | Stage | PII handling |
 |---|---|
-| **Data collection** | Metadata travels freely. Content redacted at fetch time via the configured provider. Per-phase detail in `/build` PII subsection above. |
+| **Data collection** | Metadata travels freely. For content: collectors detect whether upstream redaction exists; if not, the pluggable fallback redacts at fetch time. Per-phase detail in `/build` PII subsection above. |
 | **Eval runner** | Receives only redacted content from the dataset. Models never see raw PII. |
 | **Human baseline** | Reviewer sees redacted transcripts and hears redacted audio (where available). |
 | **Reporting** | Works on scores and verdicts, not raw content. No PII exposure. |
 
 ### Entity types
 
-Configurable per deployment. Default set covers names, addresses, phone numbers, account numbers, SSNs, and credit card numbers. Teams narrow or extend based on their compliance requirements. The entity configuration is passed to whichever provider is active.
+Configurable per deployment. Default set covers names, addresses, phone numbers, account numbers, SSNs, and credit card numbers. Teams narrow or extend based on their compliance requirements. For upstream tools like Contact Lens, the entity configuration lives in the tool itself (e.g., Contact Lens `ENTITY_TYPE` redaction mode). For the fallback provider, the entity configuration is passed at fetch time.
 
 ### Redaction strategy
 
-Placeholder tokens (`[NAME]`, `[PHONE]`, `[SSN]`) rather than synthetic values. Simpler, auditable, and avoids introducing false content into the evaluation dataset. All providers normalize to the same token format regardless of their native output.
+Placeholder tokens (`[NAME]`, `[PHONE]`, `[SSN]`) rather than synthetic values. Simpler, auditable, and avoids introducing false content into the evaluation dataset. Contact Lens supports this natively via `ENTITY_TYPE` mask mode. Fallback providers normalize to the same token format.
 
 **Trade-off:** the LLM judge can't evaluate whether the agent addressed the caller by name correctly. Acceptable — name usage is a persona concern, not a correctness concern, and can be checked via the execution trace instead.
 
 ### Audio redaction
 
-Only Contact Lens provides audio redaction today. When no audio redaction is available, audio is blocked and voice quality assertions are skipped. The scorer must distinguish Contact Lens redaction silence from actual timing defects.
+Only upstream tools like Contact Lens provide audio redaction (PII segments replaced with silence). When no audio redaction is available, audio is blocked and voice quality assertions are skipped. The scorer must distinguish Contact Lens redaction silence from actual timing defects.
 
 ### Failure policy
 
-Redaction is a gate, not best-effort. If the configured provider is unavailable or errors on a given artifact, that artifact is excluded — not silently degraded. See `/build` PII subsection for how this plays out per pipeline phase.
+Redaction is a gate, not best-effort. If an artifact has no upstream redaction and the fallback provider is unavailable or errors, that artifact is excluded — not silently degraded. See `/build` PII subsection for how this plays out per pipeline phase.
 
 ---
+
+## Observability (cross-cutting)
+
+The framework is a CLI tool, not a service — there's no long-running process to monitor. Observability is built into the immutable records each skill already produces. Every run captures enough metadata to answer: what happened, how long it took, how much it cost, and what went wrong.
+
+### What each skill captures
+
+| Skill | Metrics embedded in its record |
+|---|---|
+| **/build** | Artifacts found per collector, artifacts excluded (redaction failures, fetch errors), sources scanned, environment, upstream vs. fallback redaction counts, build duration |
+| **/run** | Per-scorer latency, token usage (input/output), retries and errors per model API, assertions skipped (missing evidence), total cost, run duration |
+| **/baseline** | Conversations scored, time per conversation, partition breakdown (calibration vs. eval) |
+| **/report** | Inputs used (run IDs, baseline IDs), generation duration |
+
+### Surfacing health in reports
+
+`/report` includes a **health summary** alongside eval results — not a separate dashboard. The dev sees operational metrics in the same HTML report they already read:
+
+- **Build health** — "3 of 206 artifacts excluded: 2 redaction failures (CloudWatch traces), 1 fetch timeout"
+- **Run health** — "Gemini avg 4.2s/call, Bedrock avg 1.1s/call, 0 retries, total cost $3.12"
+- **Data coverage** — "98 of 100 test cases scored on all available assertions; 2 skipped voice quality (no audio)"
+
+This avoids building monitoring infrastructure while giving the dev visibility into framework reliability. If a pattern of failures emerges (e.g., a collector consistently timing out), it shows up in the report trend across runs.
+
+### What triggers investigation
+
+No alerting — the dev reviews the health summary after each run. Signals that warrant attention:
+
+- Rising artifact exclusion rate across builds (redaction or collector problems)
+- Scorer latency spikes or retry increases (API quota issues)
+- Cost jumps between runs with the same dataset (model pricing change or prompt bloat)
+- Assertion skip rate increasing (evidence availability degrading)
 
 ## End-to-end flow
 

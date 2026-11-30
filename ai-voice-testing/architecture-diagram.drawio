@@ -22,18 +22,19 @@
           <mxGeometry x="550" y="30" width="48" height="48" as="geometry"/>
         </mxCell>
 
-        <!-- ===== PII Provider (standalone, between sources and /build) ===== -->
-        <mxCell id="pii" value="&lt;b&gt;PII Provider&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;(pluggable)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;dashed=1;dashPattern=8 8;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="1000" y="50" width="170" height="55" as="geometry"/>
+        <!-- ===== PII Redaction (two paths) ===== -->
+        <mxCell id="pii-upstream" value="&lt;b&gt;Contact Lens&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Upstream redaction&lt;br&gt;(at asset generation)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="30" width="160" height="55" as="geometry"/>
         </mxCell>
-        <mxCell id="pii-items" value="Contact Lens | Comprehend | Presidio" style="text;html=1;fontSize=9;fontColor=#666666;align=center;" vertex="1" parent="1">
-          <mxGeometry x="1000" y="105" width="170" height="20" as="geometry"/>
+        <mxCell id="pii-fallback" value="&lt;b&gt;Fallback Provider&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Comprehend | Presidio&lt;br&gt;(at fetch time)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;dashed=1;dashPattern=8 8;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="100" width="160" height="55" as="geometry"/>
         </mxCell>
-        <!-- PII connects to AWS sources and to /build -->
-        <mxCell id="e-pii-aws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#E65100;" edge="1" source="pii" target="aws" parent="1">
+        <!-- Upstream redaction connects to AWS sources -->
+        <mxCell id="e-pii-up-aws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#E65100;" edge="1" source="pii-upstream" target="aws" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e-pii-build" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#E65100;" edge="1" source="pii" target="build" parent="1">
+        <!-- Fallback connects to /build -->
+        <mxCell id="e-pii-fb-build" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;strokeColor=#E65100;" edge="1" source="pii-fallback" target="build" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
 
