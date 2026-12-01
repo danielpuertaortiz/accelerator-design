@@ -1,12 +1,12 @@
 ---
 artifact: accelerator-gaps-log
 accelerator: AI Voice Testing
-updated: 2026-11-18
+updated: 2026-11-30
 ---
 
 # Knowledge Gaps Log: AI Voice Testing
 
-**Open:** 1 (⚠️ 0 before solution review) · **In research:** 0 · **Answered:** 11 · **Parked:** 2
+**Open:** 6 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 11 (1 superseded) · **Parked:** 2
 
 ## Open & in research
 | ID | Gap (question or assumption) | Type | Priority | Raised in | Who can answer | How we'll find out | Owner | Status |
@@ -23,6 +23,10 @@ updated: 2026-11-18
 | G-13 | ~~Are current Bedrock models good enough at processing and evaluating audio?~~ **Answered — see below.** | Assumption | Before solution review | PS-06 | Pod | Technical spike + pod decision | Adrian | Answered |
 | G-15 | ~~Should the framework integrate Google Gemini for direct audio evaluation?~~ **Answered — see below.** | Decision | Before solution review | G-13 | Pod | Pod decision | Daniel | Answered |
 | G-14 | ~~What is the current rate of production escapes — voice agent defects that slip through manual testing?~~ Answered — see below | Unknown | Deferred to build | Canvas-08 | Julian Garrido Rodriguez | SME interview (qualitative) → post-MVP sampling loop via eval UI | Julian | Answered |
+| G-16 | Which telephony transport should the voice caller use to reach Connect: Chime SDK PSTN audio (SIP media application) or Connect WebRTC contact? | Decision | Before build | Architecture §4 | Pod | Technical spike (10 scripted calls per option: audio fidelity, barge-in, effort, cost/min) | Adrian | Open |
+| G-17 | Which Connect AI agent / prompt resources are covered by the `aws` / `awscc` Terraform providers, so tests can reference them in `covers`? | Unknown | Before build | Architecture §1 | Pod, Julian | Desk research + hotel workshop CloudFormation template | Daniel | Open |
+| G-18 | Adopt the developer portal (skills as page modules) for MVP — local only — or ship skills only? | Decision | Before solution review | Architecture §8 | Pod + Jamie/Jake | Solution review | Pod | Open |
+| G-19 | How many observed contacts per flow path does `/sync` need for stable timing windows, and are configured-only profiles good enough for new flows? | Unknown | Before build | Architecture §2 | Pod | Spike during build | Adrian | Open |
 
 ## Answered
 | ID | Answer | Evidence / source | Date | Updated in |
@@ -33,7 +37,7 @@ updated: 2026-11-18
 | G-12 | No off-the-shelf AWS service fits. Ground Truth and A2I are closed to new customers; Bedrock Human Eval is text-only; MTurk shut down Sept 2026. **Decision: build a lightweight custom eval UI** (S3 + CloudFront + DynamoDB) that plays Connect recordings and collects human scores on a custom rubric. This also serves as the ongoing validation tool for score consistency (G-11). | Desk research (AWS docs, Nov 2026) | 2026-11-18 | PS-04 |
 | G-13 | Amazon Nova Sonic 2.5 does **not** interpret audio directly — it transcribes first, then processes text. Voice-specific qualities (pronunciation, tone, cadence, timing, style) are lost before evaluation begins. Bedrock alone cannot support the voice-native UVP. **Resolved by G-15:** hybrid architecture uses Gemini for audio, Bedrock for text. | Technical research (Nov 2026) | 2026-11-23 | Canvas-04, Canvas riskiest assumption |
 | G-15 | **Hybrid architecture: Gemini for audio evaluation, Bedrock for text-based assertions.** Voice quality scorer calls Google Gemini API directly, passing audio for direct interpretation of pronunciation, cadence, tone, and timing. All other assertion types (path match, intent persistence, data correctness, guardrail compliance, timing) stay on Bedrock via transcripts and execution traces. The cross-cloud dependency is acceptable — it's a narrow integration point (one assertion type), and it preserves the voice-native UVP that is the entire differentiation. | Pod decision | 2026-11-23 | Canvas-04, Canvas-09, Architecture |
-| G-07 | **Direct API calls, same hybrid split.** No telephony, no Polly, no agent-to-agent voice. The eval runner calls Gemini API for audio (voice quality assertions on existing recordings) and Bedrock API for everything else (text-based assertions via transcripts and execution traces). For generated scenarios without recordings, execution goes through Connect/Lex/Bedrock APIs directly to produce transcripts and traces — no audio generated, so no `voice_quality` assertions on those cases. | Pod decision | 2026-11-23 | Canvas-04, Architecture |
+| G-07 | ⚠️ **Superseded 2026-11-30 by the voice caller service (Architecture §4):** real simulated calls into a test Connect instance are now in scope, because without them voice quality can't be scored on a changed agent. Original answer: **Direct API calls, same hybrid split.** No telephony, no Polly, no agent-to-agent voice. The eval runner calls Gemini API for audio (voice quality assertions on existing recordings) and Bedrock API for everything else (text-based assertions via transcripts and execution traces). For generated scenarios without recordings, execution goes through Connect/Lex/Bedrock APIs directly to produce transcripts and traces — no audio generated, so no `voice_quality` assertions on those cases. | Pod decision | 2026-11-23 | Canvas-04, Architecture |
 | G-08 | **Resolved by G-13/G-15.** Voice-specific quality (pronunciation, timing, cadence, tone) is evaluated by passing audio directly to Google Gemini API, which interprets audio natively. Text-based quality (intent, data correctness, guardrails) goes through Bedrock via transcripts. | Pod decision (follows from G-15) | 2026-11-23 | Canvas-04 |
 | G-03 | **Up to 100 human-placed test calls per change**, depending on complexity. All calls are made manually by team members — no automated calling. The team uses the ACXD / AI Agents framework (replacing IVR flows). | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-04 | **Simple changes: several hours. Moderate/complex changes: a few days.** With tools like Kiro, the cycle is faster (apply changes, check logs, run tests). Without them, manual loop of calling → listening → reviewing CloudWatch logs → fixing dominates. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
