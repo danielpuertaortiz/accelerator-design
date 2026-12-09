@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 2 of 5
 status: ready-for-prd
-updated: 2026-11-23
+updated: 2026-12-04
 evidence: { validated: 9, assumed: 5, gaps: 2 }
 profile:
   value_play: customer-efficiency
@@ -47,13 +47,15 @@ profile:
 - **AWS:** Strengthens the Connect ecosystem. Addresses a confirmed pain point in the platform's adoption path.
 
 ## 4 · Solution  🟢 Drafted — all architecture decisions resolved
+Six capabilities backed by a shared core engine. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro), and optionally through a developer portal UI (§8 of architecture). Tests and rubrics are declared as code in Terraform next to the agent they test.
+
 | Problem | Capability that solves it |
 |---|---|
-| Manual test creation is slow and inconsistent | **Scenario generator** — Automatically generate test scenarios from existing call transcripts, conversation patterns, and knowledge base content. Covers happy path, edge cases, and adversarial inputs. Flow-definition-driven generation (Terraform) is a future extension. |
-| Every test requires a human on a phone call | **Eval runner** — Direct API calls with the hybrid model split (G-07). For existing recordings: passes audio to Gemini (voice quality) and transcripts/traces to Bedrock (text assertions). For generated scenarios without recordings: executes against Connect/Lex/Bedrock APIs to produce transcripts and traces, then scores via Bedrock. No telephony — no phone calls, no Polly, no agent-to-agent voice. |
-| Voice quality can only be judged by listening | **Voice quality scorer** — Evaluate pronunciation, timing, cadence, and conversational quality of agent responses. **Hybrid architecture (G-15):** Calls Google Gemini API directly, passing audio for voice quality evaluation. Bedrock handles all text-based assertions. Direct API integration — no SDK wrapper or middleware needed. |
-| Results are scattered across logs and transcripts | **Scorecard and reporting** — Unified dashboard showing pass/fail per scenario, quality scores, regressions from previous runs, and drill-down to specific conversation turns. |
-| No baseline for "good enough" | **Human eval UI** — Lightweight custom tool (S3 + CloudFront + DynamoDB) for human evaluators to review conversations. Displays the transcription turn by turn; reviewers flag defects on individual turns (wrong info, pronunciation issue, awkward handoff, guardrail violation, hallucination, etc.). Produces per-conversation defect rates, baselines for quality tracking across agent versions, and few-shot calibration data for the LLM judge. |
+| Every test requires a human on a phone call | **Data collection + Eval runner** (`/build` + `/run`) — Collect production artifacts, build a golden dataset with PII redaction, score via Gemini (audio) + Bedrock (text). Customizable score matrix declared in Terraform. |
+| Voice quality can only be judged by listening | **Voice caller + Voice quality scorer** (`/generate` + `/run`) — Place real simulated calls into a test Connect instance with an AI-driven caller, then score recordings via Gemini API for pronunciation, cadence, tone, timing. Tests the *current* agent version, not just old recordings. |
+| Results are scattered across logs and transcripts | **Score & report** (`/report`) — Self-contained HTML reports with three views: run summary, run comparison, human vs. automated validation. Timing regressions visible per turn. |
+| No baseline for "good enough" | **Human eval baseline** (`/baseline`) — CLI-driven per-turn defect scoring; produces calibration data (few-shot examples for the LLM judge) + comparison baselines. Developer portal option adds synced audio player. |
+| Manual test creation is slow and inconsistent | **Test definition as code + Flow sync** (Terraform + `/sync`) — Scenarios, rubrics, and expected outcomes declared in Terraform. Flow sync builds timing profiles so the simulated caller speaks at the right moment. Change-aware test selection runs only affected scenarios. |
 
 ## 5 · Competitive landscape  🟢 Drafted
 | Alternative | Type | Gap for our segment | Source |
@@ -81,25 +83,40 @@ profile:
 
 **Pricing model:** No direct pricing for MVP. Value captured through faster delivery (more projects) and higher win rate on Connect pursuits. Future: potential AWS Marketplace listing or customer licensing if demand warrants.
 
-## 7 · Level of effort  🟡 Drafted — estimates adjusted for AI-assisted development
-**MVP build (with AI coding tools — Claude Code, Copilot, etc.):**
-- Scenario generator (transcript + conversation pattern analyzer): ~1–1.5 weeks
-- Eval runner (direct API, hybrid model split): ~2–3 weeks
-- Voice quality scorer (Gemini API integration for audio + Bedrock for text): ~2–3 weeks
-- Scorecard / reporting: ~1 week
-- Human eval UI (baseline collection + per-turn defect flagging): ~1–1.5 weeks
-- Integration and testing: ~1–2 weeks
-- **Total estimate: ~8–11 weeks**
+## 7 · Level of effort  🟡 Drafted — validation-based estimates with AI-assisted development
 
-**Why the reduction:** AI coding tools accelerate scaffolding, boilerplate, AWS SDK integration, and UI buildout — the well-defined parts. The estimates stay conservative on the pieces that require design decisions and spike results (eval runner architecture, voice scorer model integration), where the bottleneck is thinking, not typing.
+With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: do collectors return correct data from real S3/CloudWatch, does PII redaction gate properly, do scoring prompts produce consistent results, does the timing profile match reality, does the generated caller behave realistically.
 
-**Capacity:** ~5 hrs/week per builder (2 builders). At that rate, MVP is roughly **4–6 months**. Solution review week of Dec 7; build starts January.
+**Pre-build: spikes** (resolve open questions before build starts — not counted in build time):
+- Transport spike (G-16): Chime SDK PSTN vs. WebRTC — 10 calls each
+- Timing profile accuracy (G-19): how many observed contacts for stable p95 windows
+
+**MVP build — full scope (validation-based, full-time days):**
+
+| Phase | Validation days | Main bottleneck |
+|---|---|---|
+| Terraform `voice_eval` module | 1–2 | Low — fast feedback from `terraform plan` |
+| `/sync` — flow parser, timing measurement, profile | 4–6 | Timing data accuracy from Connect |
+| `/build` — collectors, merge, inventory, snapshot, PII | 6–8 | PII redaction correctness (compliance risk) |
+| `/generate` — caller agent, transport, orchestrator | 10–15 | Caller behavior + transport stability (longest phase) |
+| `/baseline` — CLI reviewer flow, audio playback | 1–2 | Low — simple UI over existing data |
+| `/run` — hybrid model split, score matrix, assertions | 7–10 | Scoring prompt consistency (prompt iteration) |
+| `/report` — HTML reports, three views | 3–4 | Comparison logic edge cases |
+| Integration and testing | 3–5 | End-to-end flow |
+| **Total** | **~35–52 days** | |
+
+**Possible MVP / Phase 2 split** (pending product validation):
+- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~18–24 validation days → ~3–4 months calendar
+- **Phase 2 (`/sync`, `/generate`, Terraform module):** ~17–28 validation days → ~3–4 months calendar
+
+**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~5–7 months calendar. MVP split: ~3–4 months. Solution review week of Dec 7; build starts January.
 
 **Run-cost drivers:**
-- Google Gemini API calls for audio evaluation (per-recording, voice quality assertions)
-- Bedrock model invocations for text-based assertions (per-recording)
-- S3 storage for recordings and test artifacts
-- DynamoDB for eval UI and scorecard data
+- Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)
+- Bedrock text assertions — called directly with pinned model ID for reproducibility (low single-digit dollars per 100 cases)
+- Voice caller calls (`/generate`) — telephony or WebRTC minutes, Polly characters, caller-agent LLM tokens (largest variable cost; dry run shows estimate first)
+- PII redaction — Contact Lens: $0 incremental. Comprehend fallback: ~$0.50–2 per build
+- S3/CloudWatch API calls for data collection (pennies per build)
 
 **Support owner:** Pod (Daniel + Adrian) through MVP. Handoff plan TBD for Slalom-wide adoption.
 
@@ -123,15 +140,16 @@ profile:
 ## 9 · Differentiation  🟢 Drafted
 **What makes this defensible:**
 1. **Voice-native evaluation** — Every alternative evaluates text. This framework evaluates what the caller actually hears: pronunciation, timing, cadence, and conversational quality on real audio.
-2. **End-to-end orchestration** — Single framework covers scenario generation → voice execution → audio scoring → reporting. No stitching together manual steps or separate tools.
-3. **Platform-extensible by design** — Connect is the beachhead, but the architecture separates platform-specific adapters (flow parsing, call execution) from platform-agnostic capabilities (scenario generation, audio scoring, reporting). Extending to other voice platforms (Genesys, Twilio, etc.) means writing a new adapter, not rebuilding the framework.
-4. **Human-calibrated scoring** — The custom eval UI produces ongoing human baselines, so the framework's automated scores stay validated against real human judgment — not just model self-assessment.
-5. **Slalom delivery moat** — Reusable across engagements. Each Connect project that uses the framework sharpens Slalom's expertise with it — better scenario patterns, refined rubrics, lessons on what assertions catch real defects — but customer data is never shared or pooled. Each engagement's data stays with that customer. The advantage accumulates in the framework's design and the team's know-how, not in a central data repository.
+2. **End-to-end orchestration** — Single framework covers test definition → flow sync → data collection → simulated calls → audio scoring → reporting. No stitching together manual steps or separate tools.
+3. **Tests as code** — Scenarios, rubrics, and expected outcomes declared in Terraform next to the agent, versioned in the same PR. Change-aware test selection runs only affected scenarios — a prompt change doesn't re-run the whole suite.
+4. **Platform-extensible by design** — Connect is the beachhead, but the architecture separates platform-specific collectors and caller transports from platform-agnostic capabilities (scoring, reporting, timing). Extending to other voice platforms (Genesys, Twilio, etc.) means writing a new collector, not rebuilding the framework.
+5. **Human-calibrated scoring** — The CLI-driven baseline flow produces ongoing human baselines, so the framework's automated scores stay validated against real human judgment — not just model self-assessment.
+6. **Slalom delivery moat** — Reusable across engagements. Each Connect project that uses the framework sharpens Slalom's expertise with it — better scenario patterns, refined rubrics, lessons on what assertions catch real defects — but customer data is never shared or pooled. Each engagement's data stays with that customer. The advantage accumulates in the framework's design and the team's know-how, not in a central data repository.
 
 ## Coherence check
 - [x] Features ↔ problems — Each problem in block 1 maps to a specific capability in block 4
 - [x] UVP ↔ early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience
-- [ ] Effort ↔ capacity — 8–11 weeks of work at 5 hrs/week = 4–6 months. More realistic with AI coding tools, but still tight on part-time capacity. Prioritization of capabilities may still be needed.
+- [ ] Effort ↔ capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP split (4 skills first): ~3–4 months. `/generate` is ~1/3 of total effort. Pending product validation on scope.
 - [x] Metrics ↔ UVP — "10× volume" and "score consistency" directly validate the UVP claims
 
 ## Riskiest assumption

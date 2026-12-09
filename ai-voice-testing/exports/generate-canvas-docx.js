@@ -126,7 +126,7 @@ const summaryTable = new Table({
     }),
     new TableRow({
       children: [
-        cell("Scenario generator, eval runner, voice scorer, scorecard, eval UI", { width: COL_W }),
+        cell("6 skills: /build /sync /generate /baseline /run /report + Terraform spec", { width: COL_W }),
         cell("Manual testing, chat tester, DeepEval, AgentCore — none voice-native", { width: COL_W }),
         cell("Slalom delivery engagements → reusable accelerator → customer-facing", { width: COL_W }),
       ],
@@ -140,7 +140,7 @@ const summaryTable = new Table({
     }),
     new TableRow({
       children: [
-        cell("~9–13 weeks MVP; 5–7 months at part-time capacity", { width: COL_W }),
+        cell("~35–52 validation days; 5–7 months full scope, 3–4 months MVP split", { width: COL_W }),
         cell("10x test volume, 80% cycle reduction, ≥0.90 consistency", { width: COL_W }),
         cell("Voice-native eval, end-to-end orchestration, platform-extensible", { width: COL_W }),
       ],
@@ -193,11 +193,11 @@ const solutionTable = new Table({
       ],
     }),
     ...[
-      ["Manual test creation is slow and inconsistent", "Scenario generator — auto-generate from Connect flow definitions, transcripts, and KB content"],
-      ["Every test requires a human on a phone call", "Eval runner — direct API calls; Gemini for audio, Bedrock for text assertions"],
-      ["Voice quality can only be judged by listening", "Voice quality scorer — Gemini API on audio for pronunciation, cadence, tone, timing"],
-      ["Results scattered across logs and transcripts", "Scorecard and reporting — unified pass/fail dashboard with regression tracking"],
-      ["No baseline for \"good enough\"", "Human eval UI — per-turn defect flagging on transcriptions; baselines + calibration"],
+      ["Every test requires a human on a phone call", "Data collection + Eval runner (/build + /run) — collect production artifacts, build golden dataset with PII redaction, score via Gemini (audio) + Bedrock (text)"],
+      ["Voice quality can only be judged by listening", "Voice caller + Voice quality scorer (/generate + /run) — real simulated calls into test Connect instance, then Gemini API scoring on recordings"],
+      ["Results scattered across logs and transcripts", "Score & report (/report) — self-contained HTML reports: run summary, run comparison, human vs. automated validation"],
+      ["No baseline for \"good enough\"", "Human eval baseline (/baseline) — CLI-driven per-turn defect scoring; calibration data + comparison baselines"],
+      ["Manual test creation is slow and inconsistent", "Test definition as code + Flow sync (Terraform + /sync) — scenarios and rubrics in IaC, change-aware test selection, timing profiles"],
     ].map((row, i) =>
       new TableRow({
         children: row.map((val, j) =>
@@ -367,7 +367,7 @@ const doc = new Document({
 
         // ===== BLOCK 4: SOLUTION =====
         sectionHeading("4 · Solution"),
-        p("All architecture decisions resolved. Hybrid model: Gemini API for audio evaluation, Bedrock for text-based assertions."),
+        p("Six capabilities backed by a shared core engine. Tests as code in Terraform. Hybrid model: Gemini Flash for audio, Bedrock for text. Real simulated calls via /generate."),
         p(""),
         solutionTable,
 
@@ -380,7 +380,7 @@ const doc = new Document({
         p(""),
         p([
           t("Positioning: ", { bold: true }),
-          t("The framework is an orchestration layer, not a competitor to these tools. DeepEval, AgentCore, and Connect analytics are pluggable components it can consume. The unique value is end-to-end voice testing — from scenario generation through voice execution to audio quality scoring — which no single tool covers today."),
+          t("The framework is an orchestration layer, not a competitor to these tools. DeepEval, AgentCore, and Connect analytics are pluggable components it can consume. The unique value is end-to-end voice testing — from test definition through simulated calls to audio quality scoring — which no single tool covers today."),
         ]),
 
         // ===== BLOCK 6: GTM =====
@@ -400,21 +400,30 @@ const doc = new Document({
 
         // ===== BLOCK 7: LEVEL OF EFFORT =====
         sectionHeading("7 · Level of Effort"),
-        p([t("MVP build (with AI coding tools): ~9–13 weeks", { bold: true })]),
-        p("Scenario generator (Connect flow parser + transcript analyzer): ~1.5–2 weeks", { indent: { left: 360 } }),
-        p("Eval runner (direct API, hybrid model split): ~2–3 weeks", { indent: { left: 360 } }),
-        p("Voice quality scorer (Gemini API for audio + Bedrock for text): ~2–3 weeks", { indent: { left: 360 } }),
-        p("Scorecard / reporting: ~1–1.5 weeks", { indent: { left: 360 } }),
-        p("Human eval UI (baseline collection + per-turn defect flagging): ~1–1.5 weeks", { indent: { left: 360 } }),
-        p("Integration and testing: ~1–2 weeks", { indent: { left: 360 } }),
+        p("With AI coding tools, code generation is hours not days. The bottleneck is validating outputs against real environments."),
         p(""),
-        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders). At that rate, MVP is roughly 5–7 months. Solution review week of Dec 7; build starts January.")]),
+        p([t("Full scope — validation-based estimates (full-time days):", { bold: true })]),
+        p("Terraform voice_eval module: 1–2 days", { indent: { left: 360 } }),
+        p("/sync — flow parser, timing measurement: 4–6 days", { indent: { left: 360 } }),
+        p("/build — collectors, merge, inventory, PII: 6–8 days", { indent: { left: 360 } }),
+        p("/generate — caller agent, transport, orchestrator: 10–15 days (longest phase)", { indent: { left: 360 } }),
+        p("/baseline — CLI reviewer flow: 1–2 days", { indent: { left: 360 } }),
+        p("/run — hybrid model split, scoring prompts: 7–10 days", { indent: { left: 360 } }),
+        p("/report — HTML reports, three views: 3–4 days", { indent: { left: 360 } }),
+        p("Integration and testing: 3–5 days", { indent: { left: 360 } }),
+        p([t("Total: ~35–52 validation days", { bold: true })], { indent: { left: 360 } }),
+        p(""),
+        p([t("Possible MVP / Phase 2 split:", { bold: true })]),
+        p("MVP (4 skills: /build, /run, /baseline, /report): ~18–24 days → ~3–4 months calendar", { indent: { left: 360 } }),
+        p("Phase 2 (/sync, /generate, Terraform): ~17–28 days → ~3–4 months calendar", { indent: { left: 360 } }),
+        p(""),
+        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~5–7 months. MVP split: ~3–4 months. Solution review week of Dec 7; build starts January.")]),
         p(""),
         p([t("Run-cost drivers:", { bold: true })]),
-        p("Google Gemini API calls for audio evaluation (per-recording, voice quality assertions)", { indent: { left: 360 } }),
-        p("Bedrock model invocations for text-based assertions (per-recording)", { indent: { left: 360 } }),
-        p("S3 storage for recordings and test artifacts", { indent: { left: 360 } }),
-        p("DynamoDB for eval UI and scorecard data", { indent: { left: 360 } }),
+        p("Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)", { indent: { left: 360 } }),
+        p("Bedrock text assertions — called directly with pinned model ID for reproducibility (low single-digit dollars per 100 cases)", { indent: { left: 360 } }),
+        p("Voice caller calls (/generate) — telephony or WebRTC minutes, Polly, caller-agent LLM tokens (largest variable cost)", { indent: { left: 360 } }),
+        p("PII redaction — Contact Lens: $0 incremental. Comprehend fallback: ~$0.50–2 per build", { indent: { left: 360 } }),
         p(""),
         p([t("Support owner: ", { bold: true }), t("Pod (Daniel + Adrian) through MVP. Handoff plan TBD for Slalom-wide adoption.")]),
 
@@ -433,16 +442,17 @@ const doc = new Document({
         // ===== BLOCK 9: DIFFERENTIATION =====
         sectionHeading("9 · Differentiation"),
         p([t("1. Voice-native evaluation", { bold: true }), t(" — Every alternative evaluates text. This framework evaluates what the caller actually hears: pronunciation, timing, cadence, and conversational quality on real audio.")]),
-        p([t("2. End-to-end orchestration", { bold: true }), t(" — Single framework covers scenario generation → voice execution → audio scoring → reporting. No stitching together manual steps or separate tools.")]),
-        p([t("3. Platform-extensible by design", { bold: true }), t(" — Connect is the beachhead, but the architecture separates platform-specific adapters from platform-agnostic capabilities. Extending to Genesys, Twilio, etc. means writing a new adapter, not rebuilding.")]),
-        p([t("4. Human-calibrated scoring", { bold: true }), t(" — The custom eval UI produces ongoing human baselines, so automated scores stay validated against real human judgment.")]),
-        p([t("5. Slalom delivery moat", { bold: true }), t(" — Reusable across engagements. Expertise accumulates in the framework's design and the team's know-how — but customer data is never shared or pooled. Each engagement's data stays with that customer.")]),
+        p([t("2. End-to-end orchestration", { bold: true }), t(" — Single framework covers test definition → flow sync → data collection → simulated calls → audio scoring → reporting. No stitching together manual steps or separate tools.")]),
+        p([t("3. Tests as code", { bold: true }), t(" — Scenarios, rubrics, and expected outcomes declared in Terraform next to the agent, versioned in the same PR. Change-aware test selection runs only affected scenarios.")]),
+        p([t("4. Platform-extensible by design", { bold: true }), t(" — Connect is the beachhead, but the architecture separates platform-specific collectors and caller transports from platform-agnostic capabilities. Extending to Genesys, Twilio, etc. means writing a new collector, not rebuilding.")]),
+        p([t("5. Human-calibrated scoring", { bold: true }), t(" — The CLI-driven baseline flow produces ongoing human baselines, so automated scores stay validated against real human judgment.")]),
+        p([t("6. Slalom delivery moat", { bold: true }), t(" — Reusable across engagements. Expertise accumulates in the framework's design and the team's know-how — but customer data is never shared or pooled. Each engagement's data stays with that customer.")]),
 
         // ===== COHERENCE CHECK =====
         sectionHeading("Coherence Check"),
         p([t("[x]", { bold: true, color: BLUE }), t(" Features <-> problems — Each problem in block 1 maps to a specific capability in block 4")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" UVP <-> early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience")]),
-        p([t("[ ]", { bold: true, color: "CC6600" }), t(" Effort <-> capacity — 9–13 weeks of work at 5 hrs/week = 5–7 months. More realistic with AI coding tools, but still tight on part-time capacity. Prioritization may still be needed.")]),
+        p([t("[ ]", { bold: true, color: "CC6600" }), t(" Effort <-> capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP split (4 skills first): ~3–4 months. /generate is ~1/3 of total effort. Pending product validation on scope.")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" Metrics <-> UVP — \"10x volume\" and \"score consistency\" directly validate the UVP claims")]),
 
         // ===== RISKIEST ASSUMPTION =====

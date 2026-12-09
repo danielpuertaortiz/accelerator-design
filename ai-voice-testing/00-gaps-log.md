@@ -1,12 +1,12 @@
 ---
 artifact: accelerator-gaps-log
 accelerator: AI Voice Testing
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # Knowledge Gaps Log: AI Voice Testing
 
-**Open:** 6 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 11 (1 superseded) · **Parked:** 2
+**Open:** 4 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 13 (1 superseded) · **Parked:** 2
 
 ## Open & in research
 | ID | Gap (question or assumption) | Type | Priority | Raised in | Who can answer | How we'll find out | Owner | Status |
@@ -18,13 +18,13 @@ updated: 2026-11-30
 | G-07 | ~~What does the eval runner look like — agent-to-agent voice conversations?~~ **Answered — see below.** | Decision | Before build | PS-06 | Pod | Pod decision | Adrian | Answered |
 | G-08 | ~~How do we evaluate voice-specific quality (pronunciation, timing, cadence, tone) beyond text correctness?~~ **Answered — see below.** | Unknown | Before build | PS-06 | Pod | Resolved by G-13/G-15 | Adrian | Answered |
 | G-10 | Who are the early adopters — Julian's team, a specific Slalom engagement, or a customer team? Who feels the pain badly enough to try something new? | Unknown | Before build | PS-01 | Jamie, Jake, Julian | SME interview | Jamie | Open |
-| G-11 | What level of evaluator reproducibility is acceptable? Score consistency here means: pass the same conversation to the same scoring agent with the same prompt, model, and config → the output should be nearly identical each run. Wording may differ, but the scores, verdicts, and intent of the evaluation should be stable. What's the tolerance for run-to-run variance? | Decision | Before build | PS-04 | Pod + Julian | Technical spike (run same recording N times, measure score variance) | Julian | Open |
+| G-11 | ~~What level of evaluator reproducibility is acceptable?~~ **Reframed — see below.** | Decision | Before build | PS-04 | Pod + Julian | Tuning target during `/run` build | Julian | Answered |
 | G-12 | ~~Is Bedrock's human workforce service the right tool for gathering manual baselines?~~ Answered — see below | Unknown | Before build | PS-04 | AWS SA, pod | Desk research | Daniel | Answered |
 | G-13 | ~~Are current Bedrock models good enough at processing and evaluating audio?~~ **Answered — see below.** | Assumption | Before solution review | PS-06 | Pod | Technical spike + pod decision | Adrian | Answered |
 | G-15 | ~~Should the framework integrate Google Gemini for direct audio evaluation?~~ **Answered — see below.** | Decision | Before solution review | G-13 | Pod | Pod decision | Daniel | Answered |
 | G-14 | ~~What is the current rate of production escapes — voice agent defects that slip through manual testing?~~ Answered — see below | Unknown | Deferred to build | Canvas-08 | Julian Garrido Rodriguez | SME interview (qualitative) → post-MVP sampling loop via eval UI | Julian | Answered |
 | G-16 | Which telephony transport should the voice caller use to reach Connect: Chime SDK PSTN audio (SIP media application) or Connect WebRTC contact? | Decision | Before build | Architecture §4 | Pod | Technical spike (10 scripted calls per option: audio fidelity, barge-in, effort, cost/min) | Adrian | Open |
-| G-17 | Which Connect AI agent / prompt resources are covered by the `aws` / `awscc` Terraform providers, so tests can reference them in `covers`? | Unknown | Before build | Architecture §1 | Pod, Julian | Desk research + hotel workshop CloudFormation template | Daniel | Open |
+| G-17 | ~~Which Connect AI agent / prompt resources are covered by the `aws` / `awscc` Terraform providers, so tests can reference them in `covers`?~~ **Reframed — see below.** | Unknown | Before build | Architecture §1 | Pod, Julian | Desk research + hotel workshop CloudFormation template | Daniel | Answered |
 | G-18 | Adopt the developer portal (skills as page modules) for MVP — local only — or ship skills only? | Decision | Before solution review | Architecture §8 | Pod + Jamie/Jake | Solution review | Pod | Open |
 | G-19 | How many observed contacts per flow path does `/sync` need for stable timing windows, and are configured-only profiles good enough for new flows? | Unknown | Before build | Architecture §2 | Pod | Spike during build | Adrian | Open |
 
@@ -39,9 +39,11 @@ updated: 2026-11-30
 | G-15 | **Hybrid architecture: Gemini for audio evaluation, Bedrock for text-based assertions.** Voice quality scorer calls Google Gemini API directly, passing audio for direct interpretation of pronunciation, cadence, tone, and timing. All other assertion types (path match, intent persistence, data correctness, guardrail compliance, timing) stay on Bedrock via transcripts and execution traces. The cross-cloud dependency is acceptable — it's a narrow integration point (one assertion type), and it preserves the voice-native UVP that is the entire differentiation. | Pod decision | 2026-11-23 | Canvas-04, Canvas-09, Architecture |
 | G-07 | ⚠️ **Superseded 2026-11-30 by the voice caller service (Architecture §4):** real simulated calls into a test Connect instance are now in scope, because without them voice quality can't be scored on a changed agent. Original answer: **Direct API calls, same hybrid split.** No telephony, no Polly, no agent-to-agent voice. The eval runner calls Gemini API for audio (voice quality assertions on existing recordings) and Bedrock API for everything else (text-based assertions via transcripts and execution traces). For generated scenarios without recordings, execution goes through Connect/Lex/Bedrock APIs directly to produce transcripts and traces — no audio generated, so no `voice_quality` assertions on those cases. | Pod decision | 2026-11-23 | Canvas-04, Architecture |
 | G-08 | **Resolved by G-13/G-15.** Voice-specific quality (pronunciation, timing, cadence, tone) is evaluated by passing audio directly to Google Gemini API, which interprets audio natively. Text-based quality (intent, data correctness, guardrails) goes through Bedrock via transcripts. | Pod decision (follows from G-15) | 2026-11-23 | Canvas-04 |
+| G-17 | **Not a blocker — reframed as degraded convenience.** Where Connect AI agent resources aren't in the `aws`/`awscc` Terraform providers, `covers` falls back to plain string IDs — the same mechanism the platform-agnostic boundary uses for non-Terraform teams. Change-aware test selection loses precision (those scenarios run unconditionally), but the spec validates, calls run, and scoring works. Desk research still useful to know which resources get the full experience. | Architecture review (Dec 2026) | 2026-12-04 | Architecture §1 |
 | G-03 | **Up to 100 human-placed test calls per change**, depending on complexity. All calls are made manually by team members — no automated calling. The team uses the ACXD / AI Agents framework (replacing IVR flows). | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-04 | **Simple changes: several hours. Moderate/complex changes: a few days.** With tools like Kiro, the cycle is faster (apply changes, check logs, run tests). Without them, manual loop of calling → listening → reviewing CloudWatch logs → fixing dominates. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-14 | **Yes — voice issues regularly surface only on real calls.** Voice always requires manual testing. Teams must fine-tune prompts for persona (male/female voice, accent, tone, speed) and empathy. Specific examples: acronym pronunciation, number reading ("3,4,4,5" instead of "3,445"). These issues are only caught by humans listening to actual calls, not from logs or transcripts. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
+| G-11 | **Not a pre-build spike — reframed as a tuning target during `/run` development.** Score consistency depends on what variance the models actually produce, which levers are available (temperature, prompt structure, few-shot example selection), and where the practical floor is. These are only discoverable empirically during build. **Approach:** define a minimum acceptable bar early (e.g., same verdict on 90%+ of repeated runs), then iterate toward it during scoring prompt engineering. The tolerance may differ per assertion type — voice quality scoring via Gemini may have wider variance than text-based assertions via Bedrock. | Pod decision | 2026-12-09 | Architecture §5 |
 
 ## Parked
 | ID | Gap | Why parked |

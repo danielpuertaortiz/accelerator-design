@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 3 of 5
 status: draft
-updated: 2026-11-30
+updated: 2026-12-04
 depends-on: [02-product-canvas]
 ---
 
@@ -136,7 +136,7 @@ Terraform is the first authoring front end, not a hard dependency. The contract 
 
 ### Provider coverage
 
-Contact flows (`aws_connect_contact_flow`), Lex bots, Lambdas, and phone numbers are covered by the AWS provider. Newer Connect AI agent resources may only be available through the `awscc` provider or not at all. Where a resource isn't in Terraform, `target` and `covers` take plain IDs. (Open question 7.)
+Contact flows (`aws_connect_contact_flow`), Lex bots, Lambdas, and phone numbers are covered by the AWS provider. Newer Connect AI agent resources may only be available through the `awscc` provider or not at all. Where a resource isn't in Terraform, `target` and `covers` take plain string IDs — the same fallback the platform-agnostic boundary uses. The spec still validates, calls still run, scoring still works. The only loss is change-aware test selection precision: Terraform can't tell the engine which plain-ID resources changed, so those scenarios run unconditionally. This is degraded convenience, not a blocker.
 
 ---
 
@@ -158,7 +158,7 @@ A simulated caller that speaks at the wrong moment produces bad tests: it talks 
 │  DTMF vs. speech input, Lex/AI agent session timeouts               │
 │  ──→ Flow graph with configured timing per block                    │
 ├─────────────────────────────────────────────────────────────────────┤
-│ MEASURE  (automatic)                                               │
+│ MEASURE  (automatic — reuses the shared collector contract)        │
 │  Sample recent contacts per path (test or production)               │
 │  Contact Lens transcript offsets → agent speech duration per turn   │
 │  Flow logs in CloudWatch → block entry/exit timestamps, Lambda      │
@@ -174,6 +174,8 @@ A simulated caller that speaks at the wrong moment produces bad tests: it talks 
 │  caller lands in every window                                       │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+The MEASURE step uses the same collector contract as `/build` (§3), scoped to a specific flow ID and recent contacts per path. It extracts timing metadata (offsets, timestamps, latency) rather than full evidence references, but the connection to S3 and CloudWatch is shared — one implementation, not a parallel path.
 
 ### Timing profile
 
@@ -233,12 +235,12 @@ Three types, each optional — at least one must be present per conversation.
 
 ### Collectors
 
-Each evidence type has its own **collector** — an independent module that knows how to pull metadata for one type of artifact from one kind of source.
+Each evidence type has its own **collector** — an independent module that knows how to pull metadata for one type of artifact from one kind of source. The collector contract is shared across the engine: `/build` uses it with a date-range sweep, `/sync` uses it scoped to a flow's recent contacts for timing extraction, and `/generate` uses it scoped by `eval_run_id` tag to fetch artifacts from a campaign it just ran. One implementation, three scoping modes.
 
 **Collector contract:**
 1. Return a standard structured response per artifact
 2. Declare which evidence type it contributes (`"recording"`, `"transcript"`, `"trace"`)
-3. Support a date-range filter
+3. Support scoping: date-range filter, flow ID + path filter, or tag-based filter
 
 **Collector response:**
 
@@ -325,34 +327,7 @@ Split and random seed recorded in the dataset manifest for reproducibility. The 
 
 ### Test case schema
 
-```
-TEST CASE
-├── test_case_id
-├── origin                (curated | generated)
-├── available_sources[]   ("recording", "transcript", "trace")
-├── scenario
-│   ├── description
-│   ├── category          (happy-path, edge-case, adversarial)
-│   ├── scenario_label
-│   ├── spec_ref          (nullable — Terraform scenario key + spec hash)
-│   ├── expected          (nullable — must_invoke / must_not from the spec)
-│   ├── notes             (nullable)
-│   └── caller_turns[]    (nullable — generated scenarios only)
-├── generation            (nullable — generated calls only)
-│   ├── eval_run_id
-│   ├── persona
-│   ├── timing_profile_id
-│   └── agent_version     (spec hash + git commit of the agent IaC)
-├── evidence
-│   ├── conversation_id   (nullable)
-│   ├── recording_uri     (nullable)
-│   ├── transcript        (nullable — PII-redacted)
-│   └── execution_trace   (nullable)
-├── size_metadata         (word count, duration, event count)
-├── partition              (calibration | eval)
-├── pii_redaction_tier
-└── provenance
-```
+See the shared data model (§9) for the unified test case schema. Both `/build` (curated production cases) and `/generate` (simulated call cases) write to the same dataset in this format. `/run` reads and scores them uniformly regardless of origin.
 
 ### Size tracking
 
@@ -785,6 +760,53 @@ The engine can be reached two ways. Skills are the baseline. The developer porta
 
 ---
 
+## 9. Shared data model
+
+The test case schema is the engine's contract — not owned by any single skill. Both `/build` and `/generate` produce test cases in this format; `/run` consumes them uniformly regardless of origin. The `origin` field and nullable blocks differentiate the two sources.
+
+### Test case schema
+
+```
+TEST CASE
+├── test_case_id
+├── origin                (curated | generated)
+├── available_sources[]   ("recording", "transcript", "trace")
+├── scenario
+│   ├── description
+│   ├── category          (happy-path, edge-case, adversarial)
+│   ├── scenario_label
+│   ├── spec_ref          (nullable — Terraform scenario key + spec hash)
+│   ├── expected          (nullable — must_invoke / must_not from the spec)
+│   ├── notes             (nullable)
+│   └── caller_turns[]    (nullable — generated scenarios only)
+├── generation            (nullable — generated calls only)
+│   ├── eval_run_id
+│   ├── persona
+│   ├── timing_profile_id
+│   └── agent_version     (spec hash + git commit of the agent IaC)
+├── evidence
+│   ├── conversation_id   (nullable)
+│   ├── recording_uri     (nullable)
+│   ├── transcript        (nullable — PII-redacted)
+│   └── execution_trace   (nullable)
+├── size_metadata         (word count, duration, event count)
+├── partition              (calibration | eval)
+├── pii_redaction_tier
+└── provenance
+```
+
+### Origin differences
+
+| Field | `/build` (curated) | `/generate` (generated) |
+|---|---|---|
+| `origin` | `curated` | `generated` |
+| `generation` | `null` | populated (eval_run_id, persona, timing_profile_id, agent_version) |
+| `spec_ref` | `null` (or populated if spec used for pre-tagging) | populated (Terraform scenario key + spec hash) |
+| `caller_turns[]` | `null` | populated (what the simulated caller said) |
+| `evidence` | From production S3/CloudWatch | From test instance S3/CloudWatch |
+
+---
+
 ## PII handling (cross-cutting)
 
 **Rule: no unredacted PII reaches any model, AI tool, or persisted dataset.**
@@ -866,6 +888,53 @@ Steps 5–9 are the fast loop. Steps 10–11 are occasional. Every step is also 
 
 ---
 
+## AWS Well-Architected alignment
+
+The architecture maps to the six pillars of the AWS Well-Architected Framework. This section summarizes what is already covered and where deployment-time decisions are needed.
+
+### Operational Excellence
+
+**Covered:** Infrastructure as code (Terraform spec, §1). Immutable versioned outputs across all skills. Clear operational playbook (end-to-end flow). Shared collector contract with retry and partial-failure handling. Errors and failures are recorded in the same immutable deliverables the framework already produces — no separate monitoring infrastructure needed:
+
+- `/build` records: failed collectors produce partial entries; failed redaction excludes artifacts with a logged reason
+- `/generate` records: each call carries an `outcome` field (`goal_met | goal_failed | turn_limit | timeout | transport_error`) and cost
+- `/run` records: each assertion produces a `verdict` (`pass | fail | inconclusive`) with `model_metadata` (model ID, latency, token usage)
+- `/report` surfaces all of the above — the dev sees collector failures, call outcomes, scoring issues, and regressions in the same report they already read
+
+**Deployment-time:** External alerting (e.g., CloudWatch Alarms on framework errors) is a future extension for teams running the framework in CI or the hosted portal, where no one is watching the output interactively.
+
+### Security
+
+**Covered:** PII redaction as a gate, not best-effort — artifacts that fail redaction are excluded (§3, PII handling). Test-only allowlist enforcement on `/generate` — the orchestrator refuses to dial anything not in `spec.json` `target`. Synthetic caller data avoids real PII in generated calls. Auth delegated to individual collectors, keeping the framework from becoming a credential store.
+
+**Deployment-time:** Prescribe secrets management for Gemini API keys, Bedrock credentials, and Connect access tokens (AWS Secrets Manager or Parameter Store). For the hosted portal option, add VPC endpoints for S3/CloudWatch/Bedrock calls and WAF on the CloudFront distribution. Data retention policies per customer compliance requirements.
+
+### Reliability
+
+**Covered:** Graceful degradation as a shared principle — missing evidence reduces assertion coverage, doesn't break runs. Staleness detection on timing profiles (content hash). Collector retry (3 retries, exponential backoff). Partial failure handling in `/build` (failed artifacts excluded, build continues).
+
+**Deployment-time:** For local storage, document the single-point-of-failure trade-off and recommend periodic backup of the records directory. Future extensions: circuit breakers for external API calls during long-running operations, and resume-from-last-scored for partially-completed runs.
+
+### Performance Efficiency
+
+**Covered:** Parallel execution (collectors, scoring, campaign calls). Change-aware test selection runs only affected scenarios. Size metadata for token budget planning and chunking. Right model for the job (Gemini for audio, Bedrock for text).
+
+**Deployment-time:** Consider result caching for recordings scored identically across runs (same recording + same rubric version = cached score). Address cold start for the portal's Lambda backend and Step Functions orchestrator in `/generate`.
+
+### Cost Optimization
+
+**Covered:** Explicit cost model with per-run estimates (§5). Dry-run mode shows cost before execution. Budget controls on `/generate` campaigns and `/run` token spend. Tiered transport options (voice calls for regression suite, text fast lane for iteration). Contact Lens reuse at $0 incremental.
+
+**Deployment-time:** Add cost allocation tags to framework-created AWS resources so enterprise customers can track framework costs in their account. At scale (thousands of recordings), consider sampling strategies to reduce scoring volume while maintaining statistical confidence.
+
+### Sustainability
+
+**Covered:** Targeted execution through change-aware selection. Metadata-before-content in collectors (full evidence fetched only for selected cases). Right-sized scoring via size tracking.
+
+No significant gaps at this scale.
+
+---
+
 ## Open questions
 
 1. ~~**Cross-account access**~~ — Resolved. Authentication is the collector's responsibility, not the framework's. Each collector handles its own login — via MCP browser-based login with user credentials, tokens, or whatever the source requires. This keeps the framework extensible: a new collector for a different account or provider just brings its own auth.
@@ -874,7 +943,7 @@ Steps 5–9 are the fast loop. Steps 10–11 are occasional. Every step is also 
 4. ~~**Gemini latency and cost**~~ — Resolved. Gemini tokenizes audio at ~32 tokens/second (~1,920 tokens/min). At Flash-tier pricing (~$0.002/min of audio), a 200-recording run with 3-min average conversations costs ~$1.15. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. Cost is negligible at this scale; 9.5-hour per-prompt limit is well above any single conversation.
 5. ~~**Assertion extensibility**~~ — Addressed by the score matrix: devs add entries to the Terraform `rubric` block, no code changes needed.
 6. **Caller transport** (G-16) — Chime SDK PSTN audio (A) vs. Connect WebRTC contact (B). Spike: place 10 scripted calls each, compare audio fidelity, barge-in support, engineering effort, and cost per minute.
-7. **Terraform coverage of Connect AI agents** (G-17) — Which AI agent / prompt resources are available in the `aws` or `awscc` providers? Where they aren't, `covers` falls back to plain IDs and change-aware selection loses precision.
+7. ~~**Terraform coverage of Connect AI agents**~~ (G-17) — Reframed: not a blocker. Where Connect AI agent resources aren't in the `aws` or `awscc` providers, `covers` falls back to plain string IDs — the same mechanism the platform-agnostic boundary uses. Change-aware selection loses precision (those scenarios run unconditionally), but the spec validates, calls run, and scoring works. Desk research still useful to know which resources get the full experience.
 8. **Developer portal** (G-18) — Adopt the portal option for MVP (local only), or skills only? Decide at solution review.
 9. **Timing profile accuracy** (G-19) — How many observed contacts per path does `/sync` need for stable p95 windows, and how well do configured-only profiles work for new flows?
 10. **Caller realism** — Does an LLM caller produce defects representative of real callers? Check by comparing defect types found in generated calls vs. the golden production set.
