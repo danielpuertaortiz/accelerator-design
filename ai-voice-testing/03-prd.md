@@ -11,7 +11,7 @@ profile:
   audiences: [Customer, Slalom]
   partner: none
   platform: AWS (Amazon Connect)
-sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, 04-build-estimates.md]
+sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, build-estimates.md]
 ---
 
 # PRD — AI Voice Testing
