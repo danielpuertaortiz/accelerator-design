@@ -87,9 +87,8 @@ Six capabilities backed by a shared core engine. Developers reach the engine thr
 
 With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: do collectors return correct data from real S3/CloudWatch, does PII redaction gate properly, do scoring prompts produce consistent results, does the timing profile match reality, does the generated caller behave realistically.
 
-**Pre-build: spikes** (resolve open questions before build starts — not counted in build time):
+**Pre-build: spike** (resolve before build starts — not counted in build time):
 - Transport spike (G-16): Chime SDK PSTN vs. WebRTC — 10 calls each
-- Timing profile accuracy (G-19): how many observed contacts for stable p95 windows
 
 **MVP build — full scope (validation-based, full-time days):**
 
@@ -120,19 +119,19 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 
 **Support owner:** Pod (Daniel + Adrian) through MVP. Handoff plan TBD for Slalom-wide adoption.
 
-## 8 · Key metrics  🟢 Drafted — baselines confirmed (G-03, G-04, G-14); G-11 TBD during build
+## 8 · Key metrics  🟢 Drafted — baselines confirmed (G-03, G-04, G-14); G-11 tuning target during `/run` build
 
 **Baseline collection plan:**
 - **✅ Confirmed (2026-11-25):** Julian interview → G-03 (up to 100 manual calls/change) and G-04 (hours to days per cycle). These anchor the two primary metrics.
 - **✅ Confirmed (2026-11-25):** Julian interview → G-14 (voice issues regularly escape to real calls — pronunciation, persona, empathy). Qualitative baseline established; formal false-negative rate deferred to post-MVP.
-- **During build phase:** Technical spike → G-11 (score consistency). Run the same recordings through the scorer multiple times with identical config; measure run-to-run variance in scores and verdicts.
+- **During build phase:** Tuning target during `/run` development → G-11 (score consistency). Define a minimum acceptable bar early (e.g., same verdict on 90%+ of repeated runs), then iterate empirically through prompt tuning, temperature settings, and few-shot example selection.
 
 | Metric | Category | Baseline | Target | How measured |
 |---|---|---|---|---|
 | Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 10× manual volume (1,000+ automated scenarios) | Count automated scenarios vs. manual per agent change |
 | Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | Wall-clock time: manual test cycle vs. framework run |
 | Edge case / adversarial coverage | Quality | Near zero (manual) | 50+ scenarios per agent | Count of adversarial/edge scenarios executed per run |
-| Score consistency (run-to-run) | Reliability | TBD — technical spike during build (G-11) | ≥0.90 agreement across repeated runs | Pass the same recording to the same scoring agent N times with identical prompt/model/config; measure score and verdict variance across runs |
+| Score consistency (run-to-run) | Reliability | Determined empirically during `/run` build (G-11) | ≥0.90 agreement across repeated runs | Pass the same recording to the same scoring agent N times with identical prompt/model/config; measure score and verdict variance across runs |
 | Agent quality — false negatives | Guardrail | Qualitative — Julian confirmed voice issues regularly escape manual testing: pronunciation (acronyms, number formatting), persona tuning (accent, tone, speed, empathy). Formal false-negative rate deferred to post-MVP. (G-14, Julian 2026-11-25) | ≤5% false negative rate | **Post-MVP sampling loop:** Framework scores a test run → human evaluators review a random sample of the same recordings via the eval UI → any recording the framework passed but the human failed is a false negative. Rate = (framework-pass ∩ human-fail) / total human-fail. Related to G-11 (G-11 measures run-to-run reproducibility; this measures whether the scorer catches real defects). |
 | Conversation defect rate | Quality | TBD — human eval UI during build | Trend downward across agent iterations | Human reviewers read the transcription in the eval UI and flag defects per turn (e.g., wrong info, pronunciation issue, awkward handoff, guardrail violation, hallucination). Defect rate = flagged turns / total turns in the conversation. Tracked per agent version to show whether changes improve or regress quality. |
 | Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | Eval UI usage metrics |

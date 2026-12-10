@@ -945,7 +945,7 @@ No significant gaps at this scale.
 6. **Caller transport** (G-16) — Chime SDK PSTN audio (A) vs. Connect WebRTC contact (B). Spike: place 10 scripted calls each, compare audio fidelity, barge-in support, engineering effort, and cost per minute.
 7. ~~**Terraform coverage of Connect AI agents**~~ (G-17) — Reframed: not a blocker. Where Connect AI agent resources aren't in the `aws` or `awscc` providers, `covers` falls back to plain string IDs — the same mechanism the platform-agnostic boundary uses. Change-aware selection loses precision (those scenarios run unconditionally), but the spec validates, calls run, and scoring works. Desk research still useful to know which resources get the full experience.
 8. **Developer portal** (G-18) — Adopt the portal option for MVP (local only), or skills only? Decide at solution review.
-9. **Timing profile accuracy** (G-19) — How many observed contacts per path does `/sync` need for stable p95 windows, and how well do configured-only profiles work for new flows?
+9. ~~**Timing profile accuracy**~~ (G-19) — Reframed: not a pre-build spike. Sample size depends on actual variance in real contact timing data, only discoverable by building `/sync` and running it against real flows. Tuning target during `/sync` development: build the extraction, run at 10/20/30 contacts per path, see where p95 stabilizes. Configured-only profiles validated by placing test calls during the same build.
 10. **Caller realism** — Does an LLM caller produce defects representative of real callers? Check by comparing defect types found in generated calls vs. the golden production set.
 
 ## Future extensions

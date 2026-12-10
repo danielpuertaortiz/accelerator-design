@@ -36,7 +36,8 @@ Effort estimates reframed around validation time (not coding time), assuming AI 
 
 - Bottleneck is validation against real environments, not writing code
 - AI dev tools handle most coding effort
-- Spikes (G-16, G-19) are resolved before the phases that depend on them
+- Transport spike (G-16) is resolved before `/generate` starts
+- G-11 (score consistency) and G-19 (timing sample size) are tuning targets during build, not pre-build spikes
 - A real Connect test instance with Contact Lens is available for validation
 
 ---
@@ -92,7 +93,7 @@ Reads a Connect flow definition, samples real contact timing data, and produces 
 ### Key risks
 
 - CloudWatch log format is poorly documented — timing extraction needs empirical validation
-- Spike G-19 (how many contacts per path for stable windows) should run early
+- Sample size for stable p95 windows (G-19) is a tuning target during this phase — build the extraction, test at 10/20/30 contacts, see where it stabilizes
 - AI agent turns have non-deterministic latency, so windows will be wider there
 
 ### Dependencies

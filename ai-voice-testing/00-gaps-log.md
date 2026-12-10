@@ -6,7 +6,7 @@ updated: 2026-12-04
 
 # Knowledge Gaps Log: AI Voice Testing
 
-**Open:** 4 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 13 (1 superseded) · **Parked:** 2
+**Open:** 3 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 14 (1 superseded) · **Parked:** 2
 
 ## Open & in research
 | ID | Gap (question or assumption) | Type | Priority | Raised in | Who can answer | How we'll find out | Owner | Status |
@@ -26,7 +26,7 @@ updated: 2026-12-04
 | G-16 | Which telephony transport should the voice caller use to reach Connect: Chime SDK PSTN audio (SIP media application) or Connect WebRTC contact? | Decision | Before build | Architecture §4 | Pod | Technical spike (10 scripted calls per option: audio fidelity, barge-in, effort, cost/min) | Adrian | Open |
 | G-17 | ~~Which Connect AI agent / prompt resources are covered by the `aws` / `awscc` Terraform providers, so tests can reference them in `covers`?~~ **Reframed — see below.** | Unknown | Before build | Architecture §1 | Pod, Julian | Desk research + hotel workshop CloudFormation template | Daniel | Answered |
 | G-18 | Adopt the developer portal (skills as page modules) for MVP — local only — or ship skills only? | Decision | Before solution review | Architecture §8 | Pod + Jamie/Jake | Solution review | Pod | Open |
-| G-19 | How many observed contacts per flow path does `/sync` need for stable timing windows, and are configured-only profiles good enough for new flows? | Unknown | Before build | Architecture §2 | Pod | Spike during build | Adrian | Open |
+| G-19 | ~~How many observed contacts per flow path does `/sync` need for stable timing windows, and are configured-only profiles good enough for new flows?~~ **Reframed — see below.** | Unknown | Before build | Architecture §2 | Pod | Tuning target during `/sync` build | Adrian | Answered |
 
 ## Answered
 | ID | Answer | Evidence / source | Date | Updated in |
@@ -44,6 +44,7 @@ updated: 2026-12-04
 | G-04 | **Simple changes: several hours. Moderate/complex changes: a few days.** With tools like Kiro, the cycle is faster (apply changes, check logs, run tests). Without them, manual loop of calling → listening → reviewing CloudWatch logs → fixing dominates. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-14 | **Yes — voice issues regularly surface only on real calls.** Voice always requires manual testing. Teams must fine-tune prompts for persona (male/female voice, accent, tone, speed) and empathy. Specific examples: acronym pronunciation, number reading ("3,4,4,5" instead of "3,445"). These issues are only caught by humans listening to actual calls, not from logs or transcripts. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-11 | **Not a pre-build spike — reframed as a tuning target during `/run` development.** Score consistency depends on what variance the models actually produce, which levers are available (temperature, prompt structure, few-shot example selection), and where the practical floor is. These are only discoverable empirically during build. **Approach:** define a minimum acceptable bar early (e.g., same verdict on 90%+ of repeated runs), then iterate toward it during scoring prompt engineering. The tolerance may differ per assertion type — voice quality scoring via Gemini may have wider variance than text-based assertions via Bedrock. | Pod decision | 2026-12-09 | Architecture §5 |
+| G-19 | **Not a pre-build spike — reframed as a tuning target during `/sync` development.** The required sample size depends on the actual variance in real contact timing data, which is only discoverable by building the timing extraction and running it against a real flow. **Approach:** build `/sync`, run it against real data, compute p50/p95 at 10, 20, and 30 contacts per path, see where stability plateaus. Configured-only profiles (for new flows with no traffic) use static flow timeouts as conservative windows — validated during the same build by placing test calls and checking if the caller lands in the right windows. | Pod decision | 2026-12-10 | Architecture §2 |
 
 ## Parked
 | ID | Gap | Why parked |
