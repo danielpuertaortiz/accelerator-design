@@ -1,7 +1,7 @@
 ---
 artifact: accelerator-gaps-log
 accelerator: AI Voice Testing
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 
 # Knowledge Gaps Log: AI Voice Testing
@@ -54,15 +54,11 @@ updated: 2026-12-04
 
 ## SME interview prep
 
-### Julian Garrido Rodriguez (Amazon Connect practice, Slalom)
-- G-03: How many test calls do you typically make per agent change? What does a typical testing session look like?
-- G-04: End to end, from making a change to being confident it works — how long does that take?
-- G-11: When you run the same test twice, how consistent do you expect the results to be? If an automated scorer gives slightly different wording but the same verdict each time, is that good enough — or do you need near-identical output?
-
 ### Jamie / Jake (SGI leadership)
-- G-01: What existing tools or accelerators overlap with this? Where's the gap?
-- G-10: Who should try this first — a current Connect engagement, Julian's team, or a specific customer?
+- G-10: Who should try this first — a current Connect engagement, Julian's team, or a specific customer? Who feels the pain badly enough to try something new?
+- G-18: Developer portal in MVP (local only) or skills only? Does the solution review audience expect a visual UI, or are CLI skills sufficient for the demo?
 
-### AWS Bedrock / Connect / AI team
-- G-08: What's the state of the art for evaluating voice-specific quality (pronunciation, timing, natural-sounding responses) programmatically?
-- G-13: How well do current Bedrock models handle audio input for evaluation tasks? What are the known limitations on pronunciation/cadence/tone judgment?
+### Adrian (pod — spike)
+- G-16: Transport spike — place 10 scripted calls via Chime SDK PSTN and 10 via Connect WebRTC. Compare audio fidelity, barge-in support, engineering effort, and cost per minute. Must resolve before `/generate` build starts.
+
+*Previously open, now answered: G-01, G-02, G-03, G-04, G-06, G-07, G-08, G-11, G-12, G-13, G-14, G-15, G-17, G-19.*
