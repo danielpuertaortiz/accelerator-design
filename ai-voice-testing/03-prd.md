@@ -42,7 +42,7 @@ sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, bui
 | Support non-voice channels (chat, email) | Text-based testing is covered by existing tools (DeepEval, AgentCore). This framework's differentiation is voice-native evaluation. Chat tests are out of scope. (PC-5) |
 | Build a general-purpose AI evaluation framework | The framework orchestrates voice-specific testing. General evaluation (text accuracy, RAG quality) is handled by pluggable components like DeepEval or AgentCore. (PC-5, G-01) |
 | Test non-Connect voice platforms in MVP | Connect is the first target, but the framework is designed so adding another platform (Genesys, Twilio) means writing new collectors and transport, not rebuilding the engine. No AWS-specific dependencies in the core. (PS-05, SME interviews) |
-| Build a tool specific to ACXD / AI Agents framework | The framework tests any Connect voice agent regardless of how it was built. Julian's team uses ACXD, but the testing surface is the Connect flow and its artifacts, not the authoring tool. (SME interviews) |
+| Build a tool specific to ACXD / AI Agents framework | The framework tests any Connect voice agent regardless of how it was built. Julian's team uses ACXD, and research confirms ACXD artifacts (recordings, transcripts, logs) use standard Connect structure — no ACXD-specific collectors needed. The testing surface is the Connect flow and its artifacts, not the authoring tool. (SME interviews, Dec 2026 research) |
 | Replace Connect's native Testing & Simulation | Connect (re:Invent 2026) now has built-in flow correctness testing with a synthetic customer. That covers path validation — we score voice quality on the actual audio, which Connect's native testing doesn't evaluate. The framework may wrap the native APIs (G-16 spike decides) but doesn't rebuild what they already do. |
 | Automate the full CI/CD pipeline | MVP is developer-driven — the dev runs skills manually during the inner loop. CI/CD integration (run on Terraform PRs, attach reports) is a future extension. |
 | Production monitoring or alerting | The framework is a testing tool for the dev cycle, not a production observability layer. It surfaces errors from its own runs (failed collectors, redaction failures, call outcomes, scoring issues) in the same immutable records and reports — but it doesn't watch a live production agent or send alerts. Post-deployment monitoring stays with Connect's native tools. |
@@ -124,7 +124,7 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 
 | Dependency | Owner | Status | Impact if late |
 |---|---|---|---|
-| Real Connect test instance with Contact Lens enabled, deployed agent, phone number, and recent traffic | Julian / Pod | Requested (ServiceNow) + Julian sharing hotel workshop CloudFormation template | Blocks validation of `/sync`, `/build`, `/generate`, and integration. Can build code but can't validate it |
+| Real Connect test instance with Contact Lens enabled, deployed agent, phone number, and recent traffic | Julian / Pod | ✅ Available — Julian's ACXD "Any Company Insurance" environment (~1 hr setup). Collectors confirmed compatible with ACXD artifacts (G-09) | Low risk — environment available. Verify Contact Lens is enabled during setup |
 | Gemini API access for audio evaluation (G-13) | Pod | Not yet secured | Gemini is the only viable model for native audio evaluation. Nova Sonic 2.5 (re:Invent 2026) was investigated but is a conversational model, not an evaluation model (confirmed Dec 2026). The cross-cloud dependency is narrow (one assertion type) but required |
 | Bedrock API access with pinned model IDs | Pod | Available via Slalom AWS account | Low risk — standard access |
 | Transport spike (G-16) completed before `/generate` build | Adrian | Open | Blocks the largest build phase (10–15 days). Must resolve before January |
@@ -139,37 +139,38 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 | PII leaks into the dataset despite redaction gate | Low | High — compliance incident | Layered redaction (Contact Lens + Comprehend fallback), gate policy (failed redaction = excluded artifact), manual audit of redacted output during `/build` validation | NFR-1 |
 | Transport spike reveals no option works well for simulated calls | Low | High — `/generate` architecture needs rethinking | Three options post re:Invent: Chime PSTN (if account has access — closed to new customers Oct 2026), WebRTC, or Connect Testing & Simulation APIs. Text API fast lane as fallback; defer full voice calls to Phase 2 if needed | G-16 |
 | Score consistency (G-11) floor is too low for trust | Medium | Medium — framework produces results but teams don't trust them | Tuning target during build; multiple levers (temperature, prompt structure, few-shot selection). If floor is unacceptable for one assertion type, that type falls back to human-only scoring | G-11 |
-| Connect test environment not available in time for January build start | Medium | High — blocks all validation work | Julian's hotel workshop CloudFormation as backup; pod can build code against exported flow JSONs and synthetic data while waiting | — |
+| Connect test environment not available in time for January build start | Low | High — blocks all validation work | ✅ Julian's ACXD environment available (~1 hr setup). Hotel workshop CloudFormation as additional backup | — |
 | Part-time capacity (10 hrs/week) stretches the timeline beyond stakeholder patience | Medium | Medium — scope must be aggressive on cuts | MVP/Phase 2 split already designed; cut to 4 skills if needed | — |
 
 ## 7 · MVP scope and open questions  ✅
 
 **Capacity:** 2 builders × 5 hrs/wk × 26 wks (Jan–June) = **260 hrs**
 
-**Must-have estimate (from build estimates):**
-- Full scope: ~35–52 validation days × 8 hrs = ~280–416 hrs
-- MVP (4 skills): ~18–24 validation days × 8 hrs = ~144–192 hrs (~55–74% of capacity)
-- Full scope exceeds capacity. MVP fits.
+**Must-have estimate (from build estimates, targeted at Julian's ACXD flow):**
+- Full scope: ~25–33 validation days × 8 hrs = ~200–264 hrs — fits capacity
+- MVP (4 skills): ~13–16 validation days × 8 hrs = ~104–128 hrs (~40–49% of capacity)
+- Full scope now fits within capacity. Significant buffer for unexpected issues.
 
-**In MVP** (4 skills — score existing recordings):
+**In MVP** (4 skills — score existing recordings, validated against Julian's "Any Company Insurance" ACXD flow):
 | ID | What | Validation days |
 |---|---|---|
-| FR-1, FR-2, FR-3 | `/build` — collectors, merge, PII redaction, snapshot, partitioning | 6–8 |
-| FR-4 | `/baseline` — human reviewer scoring flow | 1–2 |
-| FR-5, FR-6, NFR-3 | `/run` — hybrid scoring, calibration, consistency tuning (G-11) | 7–10 |
-| FR-7 | `/report` — HTML reports, three views | 3–4 |
-| | Integration | 1–2 |
-| | **MVP total** | **~18–26 days → ~144–208 hrs** |
+| FR-1, FR-2, FR-3 | `/build` — collectors, merge, PII redaction gate, snapshot, partitioning | 3–4 |
+| FR-4 | `/baseline` — human reviewer scoring flow | 1 |
+| FR-5, FR-6, NFR-3 | `/run` — hybrid scoring, calibration, consistency tuning (G-11) | 5–7 |
+| FR-7 | `/report` — HTML reports, three views | 3 |
+| | Integration | 1 |
+| | **MVP total** | **~13–16 days → ~104–128 hrs** |
 
 **Later (Phase 2)** — generate and score new calls:
-| What | Why later |
-|---|---|
-| FR-8 (Terraform module) | Useful but not required — MVP can read a hand-written spec.json |
-| FR-9 (`/sync` — timing profiles) | Only needed for `/generate` |
-| FR-10, FR-11, FR-12 (`/generate` — voice caller) | Largest phase, highest risk; needs transport spike (G-16) resolved; MVP proves scoring works first |
-| FR-13 (change-aware test selection) | Nice-to-have, depends on Terraform module |
-| FR-14 (scenario mining from golden dataset) | Nice-to-have |
-| FR-15 (developer portal) | Pending G-18 decision |
+| What | Validation days | Why later |
+|---|---|---|
+| FR-8 (Terraform module) | 1 | Useful but not required — MVP can read a hand-written spec.json |
+| FR-9 (`/sync` — timing profiles) | 3–4 | Only needed for `/generate` |
+| FR-10, FR-11, FR-12 (`/generate` — voice caller) | 7–10 | Largest phase; needs transport spike (G-16) resolved; MVP proves scoring works first |
+| FR-13 (change-aware test selection) | — | Nice-to-have, depends on Terraform module |
+| FR-14 (scenario mining from golden dataset) | — | Nice-to-have |
+| FR-15 (developer portal) | — | Deferred — skills only for MVP (G-18, Julian validated Dec 2026) |
+| | **Phase 2 total: ~12–17 days** | |
 
 **Out:**
 - Non-Connect platforms (Genesys, Twilio) — future extension
@@ -184,7 +185,7 @@ Run `/build` on a real Connect environment → human scores calibration cases vi
 - [ ] Who are the early adopters? — Owner: Jamie (G-10)
 - [ ] Transport: Chime PSTN (if account has access), WebRTC, or Connect Testing & Simulation APIs? — Owner: Adrian (G-16)
 - [x] ~~Can Nova Sonic 2.5 evaluate voice quality from audio, eliminating Gemini dependency?~~ No — it's a conversational model, not an evaluation model. Gemini confirmed as audio scorer (G-13, Dec 2026)
-- [ ] Developer portal in MVP (local only) or skills only? — Owner: Pod + Jamie/Jake (G-18)
+- [x] ~~Developer portal in MVP (local only) or skills only?~~ Skills only for MVP. Julian validated: "terminal is fine, it will be useful." Portal deferred to Phase 2. (G-18, Dec 2026)
 
 ## Solution review readiness
 
@@ -197,11 +198,11 @@ Run `/build` on a real Connect environment → human scores calibration cases vi
 - [x] MVP fits capacity (math shown) and ends in a demo
 - [x] Open questions have an owner; ⚠️ riskiest assumption has a de-risk plan
 - [x] Requirements are consistent with the Step 3 architecture
-- [ ] Gaps log: G-10 and G-18 have Priority = Before solution review and are still open — need owner follow-up
+- [x] Gaps log: G-18 closed (skills-only for MVP, Julian validated Dec 2026). G-10 still open — need Jamie/Jake follow-up for external early adopter
 
-**Readiness: Ready with gaps (2)**
+**Readiness: Ready with gap (1)**
 
 Top 3 to close before the solution review:
-1. **G-18 (developer portal)** — decide skills-only vs. local portal for MVP. Affects scope and effort.
-2. **G-10 (early adopters)** — identify who validates the MVP. Affects feedback loop quality.
-3. **Riskiest assumption** — Gemini audio evaluation spike: test on 20 recordings with known defects. Must complete before build starts in January. Nova Sonic 2.5 ruled out (conversational model, not evaluative).
+1. ~~**G-18 (developer portal)**~~ ✅ Closed — skills-only for MVP (Julian validated Dec 2026).
+2. **G-10 (early adopters)** — identify who validates the MVP. Julian's ACXD lab projects available as internal target; Jamie/Jake to confirm external early adopter.
+3. **Riskiest assumption** — Gemini audio evaluation spike: test on 20 recordings with known defects. Must complete before build starts in January. Julian's ACXD environment provides real recordings for the spike. Nova Sonic 2.5 ruled out (conversational model, not evaluative).

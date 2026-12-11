@@ -6,7 +6,7 @@ updated: 2026-12-11
 
 # Knowledge Gaps Log: AI Voice Testing
 
-**Open:** 3 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 14 (1 superseded) · **Parked:** 2
+**Open:** 2 (⚠️ 1 before solution review) · **In research:** 0 · **Answered:** 16 (1 superseded) · **Parked:** 1
 
 ## Open & in research
 | ID | Gap (question or assumption) | Type | Priority | Raised in | Who can answer | How we'll find out | Owner | Status |
@@ -25,7 +25,7 @@ updated: 2026-12-11
 | G-14 | ~~What is the current rate of production escapes — voice agent defects that slip through manual testing?~~ Answered — see below | Unknown | Deferred to build | Canvas-08 | Julian Garrido Rodriguez | SME interview (qualitative) → post-MVP sampling loop via eval UI | Julian | Answered |
 | G-16 | Which telephony transport should the voice caller use? Original options (Chime PSTN, WebRTC) now joined by a third: wrap Connect's native Testing & Simulation APIs. **Note:** Chime SDK SIP Media Application closed to new customers Oct 2026 — check account access. | Decision | Before build | Architecture §4, re:Invent 2026 | Pod | Technical spike: (A) Chime PSTN if available, (B) WebRTC, (C) Connect Testing & Simulation APIs. Compare audio fidelity, barge-in, effort, cost | Adrian | Open |
 | G-17 | ~~Which Connect AI agent / prompt resources are covered by the `aws` / `awscc` Terraform providers, so tests can reference them in `covers`?~~ **Reframed — see below.** | Unknown | Before build | Architecture §1 | Pod, Julian | Desk research + hotel workshop CloudFormation template | Daniel | Answered |
-| G-18 | Adopt the developer portal (skills as page modules) for MVP — local only — or ship skills only? | Decision | Before solution review | Architecture §8 | Pod + Jamie/Jake | Solution review | Pod | Open |
+| G-18 | ~~Adopt the developer portal (skills as page modules) for MVP — local only — or ship skills only?~~ **Answered — see below.** | Decision | Before solution review | Architecture §8 | Pod + Jamie/Jake | Solution review | Pod | Answered |
 | G-19 | ~~How many observed contacts per flow path does `/sync` need for stable timing windows, and are configured-only profiles good enough for new flows?~~ **Reframed — see below.** | Unknown | Before build | Architecture §2 | Pod | Tuning target during `/sync` build | Adrian | Answered |
 
 ## Answered
@@ -45,20 +45,20 @@ updated: 2026-12-11
 | G-14 | **Yes — voice issues regularly surface only on real calls.** Voice always requires manual testing. Teams must fine-tune prompts for persona (male/female voice, accent, tone, speed) and empathy. Specific examples: acronym pronunciation, number reading ("3,4,4,5" instead of "3,445"). These issues are only caught by humans listening to actual calls, not from logs or transcripts. | SME interview — Julian Garrido Rodriguez | 2026-11-25 | PS-04 |
 | G-11 | **Not a pre-build spike — reframed as a tuning target during `/run` development.** Score consistency depends on what variance the models actually produce, which levers are available (temperature, prompt structure, few-shot example selection), and where the practical floor is. These are only discoverable empirically during build. **Approach:** define a minimum acceptable bar early (e.g., same verdict on 90%+ of repeated runs), then iterate toward it during scoring prompt engineering. The tolerance may differ per assertion type — voice quality scoring via Gemini may have wider variance than text-based assertions via Bedrock. | Pod decision | 2026-12-09 | Architecture §5 |
 | G-19 | **Not a pre-build spike — reframed as a tuning target during `/sync` development.** The required sample size depends on the actual variance in real contact timing data, which is only discoverable by building the timing extraction and running it against a real flow. **Approach:** build `/sync`, run it against real data, compute p50/p95 at 10, 20, and 30 contacts per path, see where stability plateaus. Configured-only profiles (for new flows with no traffic) use static flow timeouts as conservative windows — validated during the same build by placing test calls and checking if the caller lands in the right windows. | Pod decision | 2026-12-10 | Architecture §2 |
+| G-18 | **Skills only for MVP.** Julian validated in the Dec 11 interview: "it should be good to have the skill and to be able to generate those ones in the terminal is fine." Portal deferred to Phase 2 or later, starting with Baseline and Report modules where visual UI helps most (Architecture §8 recommendation unchanged). | SME interview — Julian Garrido Rodriguez (Dec 2026) | 2026-12-11 | Architecture §8, PRD-7 |
+| G-09 | **ACXD is the target platform, not an exception — collectors work as-is.** Julian confirmed "everything is going to be moving to ACD." Research confirms the three core collectors work unchanged with ACXD: S3 recordings, Contact Lens transcripts, and CloudWatch flow logs all use standard Connect artifact structure. Contact IDs are standard; `SearchContacts` API has an `AiAgents` filter for ACXD-specific scoping. **New artifact:** ACXD produces "AI agent trace details" (Aug 2026) — step-by-step reasoning traces richer than CloudWatch flow logs (model decisions, tool calls, latency per step). Programmatic export API not fully documented; investigate during Milestone 1 as an enhancement to the trace collector. MVP proceeds with standard evidence types. | SME interview — Julian (Dec 2026) + AWS docs research | 2026-12-11 | Architecture §3, PRD |
 
 ## Parked
 | ID | Gap | Why parked |
 |---|---|---|
 | G-05 | What does "good coverage" look like for voice agent testing — how many edge/adversarial cases matter? | Coverage depends on each business's specific use case and dataset. The framework will accept whatever test data the user provides; defining "good coverage" is out of scope for the framework itself. |
-| G-09 | Does the new Agentic CX Designer (NLX acquisition) change the testing surface area? | Out of scope for MVP. Focus is on Connect agents, not Agentic CX Designer. To be confirmed with the team. |
 
 ## SME interview prep
 
 ### Jamie / Jake (SGI leadership)
 - G-10: Who should try this first — a current Connect engagement, Julian's team, or a specific customer? Who feels the pain badly enough to try something new?
-- G-18: Developer portal in MVP (local only) or skills only? Does the solution review audience expect a visual UI, or are CLI skills sufficient for the demo?
 
 ### Adrian (pod — spikes)
 - G-16: Transport spike — three options now: (A) Chime SDK PSTN if account has access (closed to new customers Oct 2026), (B) Connect WebRTC, (C) Connect Testing & Simulation APIs (wrap vs. build decision included). Compare audio fidelity, barge-in support, engineering effort, and cost. Must resolve before `/generate` build starts.
 
-*Previously open, now answered: G-01, G-02, G-03, G-04, G-06, G-07, G-08, G-11, G-12, G-13, G-14, G-15, G-17, G-19.*
+*Previously open, now answered: G-01, G-02, G-03, G-04, G-06, G-07, G-08, G-09, G-11, G-12, G-13, G-14, G-15, G-17, G-18, G-19.*

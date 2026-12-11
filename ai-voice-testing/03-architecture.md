@@ -260,6 +260,8 @@ COLLECTOR ITEM
 
 **Conversation ID extraction:** The correlation key comes from the artifact naming convention. Connect embeds a contact ID in S3 paths and CloudWatch log fields. Other setups may use filename prefixes, manifest files, or timestamp proximity.
 
+**ACXD compatibility:** All three core collectors work unchanged with Amazon Connect CX Designer (ACXD) agents: S3 recordings, Contact Lens transcripts, and CloudWatch flow logs use the same artifact structure and contact ID system. The `SearchContacts` API supports an `AiAgents` filter for ACXD-specific scoping (agent ID, version, escalation status). ACXD also produces "AI agent trace details" (Aug 2026) — step-by-step reasoning traces richer than CloudWatch flow logs (model decisions, tool calls, latency per step). Programmatic export API not fully documented yet; when available, extend the trace collector as a fourth evidence source. MVP proceeds with standard evidence types.
+
 ### Pipeline
 
 ```
@@ -382,7 +384,7 @@ This reverses the earlier G-07 decision ("no telephony, no Polly, no agent-to-ag
 | **C. Connect Testing & Simulation (re:Invent 2026)** | Connect's native synthetic customer creates contacts internally — no phone calls to external numbers. Uses scenario briefs (reason, outcome, inputs) and personas (language, voice, emotion). Visual designer + programmatic APIs | No telephony cost, no transport engineering, built-in transcript/result output, up to 5 concurrent tests | 5-min / 50-turn limit per test, flow correctness only (no audio quality scoring), less control over caller behavior. We'd wrap the API and add our scoring layer on top |
 | **D. Text APIs + Polly rendering (fast lane)** | Agent turns run through text APIs; responses are rendered with the same Polly voice Connect uses | Cheapest and fastest, no call needed | No real timing, latency, or barge-in; pronunciation approximation only |
 
-Recommendation: Spike compares B and C for the voice regression suite (A only if account has SIP access), D as a quick pre-check during prompt iteration. C is attractive because it eliminates transport engineering, but the framework still needs real audio for voice quality scoring — C produces transcripts and pass/fail results, not recordings the scorer can hear. The spike must determine if C's contacts produce Connect recordings in S3 (usable by our scorer) or only internal results.
+Recommendation: Spike compares B and C for the voice regression suite (A only if account has SIP access), D as a quick pre-check during prompt iteration. C is attractive because it eliminates transport engineering, but the framework still needs real audio for voice quality scoring — C produces transcripts and pass/fail results, not recordings the scorer can hear. The spike must determine if C's contacts produce Connect recordings in S3 (usable by our scorer) or only internal results. **Note:** Testing & Simulation explicitly supports ACXD agents — has a dedicated console page and uses a system-managed `AgenticCXSimulationEntryFlow` for ACXD tests.
 
 ### How it works
 

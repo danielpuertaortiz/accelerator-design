@@ -92,25 +92,27 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 - Audio evaluation spike: Gemini on 20 recordings with known defects (riskiest assumption)
 - Transport spike (G-16): three options — Chime PSTN (if account has access; closed to new customers Oct 2026), WebRTC, Connect Testing & Simulation APIs
 
-**MVP build — full scope (validation-based, full-time days):**
+**MVP build — full scope (validation-based, targeted at Julian's ACXD flow):**
 
 | Phase | Validation days | Main bottleneck |
 |---|---|---|
-| Terraform `voice_eval` module | 1–2 | Low — fast feedback from `terraform plan` |
-| `/sync` — flow parser, timing measurement, profile | 4–6 | Timing data accuracy from Connect |
-| `/build` — collectors, merge, inventory, snapshot, PII | 6–8 | PII redaction correctness (compliance risk) |
-| `/generate` — caller agent, transport, orchestrator | 10–15 | Caller behavior + transport stability (longest phase) |
-| `/baseline` — CLI reviewer flow, audio playback | 1–2 | Low — simple UI over existing data |
-| `/run` — hybrid model split, score matrix, assertions | 7–10 | Scoring prompt consistency (prompt iteration) |
-| `/report` — HTML reports, three views | 3–4 | Comparison logic edge cases |
-| Integration and testing | 3–5 | End-to-end flow |
-| **Total** | **~35–52 days** | |
+| Terraform `voice_eval` module | 1 | Low — fast feedback from `terraform plan` |
+| `/sync` — flow parser, timing measurement, profile | 3–4 | ACXD CloudWatch log format |
+| `/build` — collectors, merge, inventory, snapshot, PII gate | 3–4 | PII redaction gate logic (provider does detection) |
+| `/generate` — caller agent, transport, orchestrator | 7–10 | Transport stability (longest phase, flow-agnostic) |
+| `/baseline` — CLI reviewer flow, audio playback | 1 | Low — simple UI over existing data |
+| `/run` — hybrid model split, rubric-driven scoring | 5–7 | Scoring prompt consistency (prompt iteration) |
+| `/report` — HTML reports, three views | 3 | Comparison logic edge cases |
+| Integration and testing | 2–3 | End-to-end flow |
+| **Total** | **~25–33 days** | |
 
-**Possible MVP / Phase 2 split** (pending product validation):
-- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~18–24 validation days → ~3–4 months calendar
-- **Phase 2 (`/sync`, `/generate`, Terraform module):** ~17–28 validation days → ~3–4 months calendar
+**MVP / Phase 2 split:**
+- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~13–16 validation days → ~2–2.5 months calendar
+- **Phase 2 (`/sync`, `/generate`, Terraform module):** ~12–17 validation days → ~2–2.5 months calendar
 
-**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~5–7 months calendar. MVP split: ~3–4 months. Solution review week of Dec 7; build starts January.
+**Why estimates are tighter:** Julian's ACXD "Any Company Insurance" environment is available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, and the scoring engine is rubric-driven — domain knowledge lives in spec.json and calibration data, not in framework code. Build general, validate narrow.
+
+**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~3.5–4.5 months calendar. MVP: ~2–2.5 months. Full scope now fits within capacity (200–264 hrs vs. 260 hrs available). Solution review week of Dec 7; build starts January.
 
 **Run-cost drivers:**
 - Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)
@@ -150,7 +152,7 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 ## Coherence check
 - [x] Features ↔ problems — Each problem in block 1 maps to a specific capability in block 4
 - [x] UVP ↔ early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience
-- [x] Effort ↔ capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP scope decided: 4 skills first (~18–26 days, ~3–4 months). Phase 2 adds `/sync`, `/generate`, Terraform. Capacity math confirmed in PRD-7 and project plan.
+- [x] Effort ↔ capacity — Full scope: ~25–33 validation days at 10 hrs/week = ~3.5–4.5 months — fits within capacity (200–264 hrs vs. 260 hrs). MVP: ~13–16 days (~2–2.5 months). Phase 2 adds `/sync`, `/generate`, Terraform (~12–17 days). Capacity math confirmed in PRD-7 and project plan.
 - [x] Metrics ↔ UVP — "10× volume" and "score consistency" directly validate the UVP claims
 
 ## Riskiest assumption

@@ -22,7 +22,7 @@ sources: [01-problem-statement.md, 02-product-canvas.md, 03-prd.md, 03-architect
 |---|---|---|---|
 | Daniel Puerta | Solution owner | Slalom | Owns solution vision, scope, and roadmap; aligns customer and Slalom priorities; coaches and designs the architecture |
 | Adrian Gutierrez Rodriguez | Lead developer and architect | Slalom | Architecture, engine implementation, technical leadership, spike execution (G-16 transport) |
-| Julian Garrido Rodriguez | Subject matter expert | Slalom (Amazon Connect practice) | Testing methodology, Connect domain expertise, voice agent workflow validation, early adopter candidate |
+| Julian Garrido Rodriguez | Subject matter expert | Slalom (Amazon Connect practice) | Testing methodology, Connect domain expertise, voice agent workflow validation, early adopter candidate. ACXD "Any Company Insurance" environment available for validation (~1 hr setup) |
 | Jamie | SGI reviewer / sponsor | Slalom (SGI leadership) | Strategic alignment, go-to-market, early adopter identification (G-10) |
 | Jake | SGI reviewer | Slalom (SGI leadership) | Technical review, AWS ecosystem alignment |
 
@@ -128,20 +128,22 @@ Slalom will deliver:
 
 **Capacity:** 2 builders × 5 hrs/wk × 26 wks (Jan–June 2027) = **260 hrs** available. Julian's SME time is intermittent, not weekly.
 
-**MVP estimate (from PRD-7):** ~18–26 validation days × 8 hrs = ~144–208 hrs (55–80% of builder capacity).
+**MVP estimate (from PRD-7, targeted at Julian's ACXD flow):** ~13–16 validation days × 8 hrs = ~104–128 hrs (40–49% of builder capacity).
 
-The buffer (52–116 hrs) accounts for unexpected validation issues — likely given the empirical nature of the work (PII redaction edge cases, scoring prompt tuning, Connect data format surprises).
+**Full scope estimate:** ~25–33 validation days × 8 hrs = ~200–264 hrs — now fits within capacity. Buffer of ~0–60 hrs.
 
-**Open seats:** None. The pod is staffed for MVP scope. Phase 2 (`/sync`, `/generate`, Terraform) may need additional capacity depending on the transport spike (G-16) outcome and timeline.
+The capacity margin is wider because targeting Julian's known ACXD flow eliminates environment discovery time, simplifies PII validation (synthetic data), and focuses prompt tuning on known intents. Framework code is general; validation target is specific.
+
+**Open seats:** None. The pod is staffed for full scope. With the tighter estimates, Phase 2 (`/sync`, `/generate`, Terraform) may fit within the same Jan–June window depending on the transport spike (G-16) outcome.
 
 ## 8 · Milestones  ⏳
 
 | Milestone # | Milestone Focus | Deliverables |
 |---|---|---|
-| **0** | **Pre-build spikes and setup — weeks 0–2 (January)** | **Audio evaluation spike (G-13):** test Gemini on 20 recordings with known defects — measure defect detection rate, run-to-run consistency, explanation quality, and cost. Nova Sonic 2.5 ruled out (conversational model, not evaluative — confirmed Dec 2026). **Transport spike (G-16):** three options — Chime PSTN (if account has access; closed to new customers Oct 2026), WebRTC, Connect Testing & Simulation APIs. Connect test environment provisioned. `spec.json` hand-written. · **Demo:** Spike results presented to pod; Gemini validation and transport decisions made. · **Risks:** Connect environment not available (mitigation: Julian's hotel workshop template); Gemini not reliable on audio evaluation (mitigation: transcript heuristics as fallback); Chime PSTN unavailable (mitigation: WebRTC or Connect Testing APIs) |
-| **1** | **Golden dataset and human baseline — weeks 3–8** | Data collection engine operational on real Connect environment: collectors find recordings, transcripts, traces; merge correlates correctly; PII redaction gate passes audit (FR-1, FR-2, FR-3). Human baseline tool functional: reviewer scores calibration cases; scores saved as immutable baselines (FR-4). · **Demo:** Walk through a real golden dataset built from Connect production data; show a reviewer scoring a conversation; show the calibration partition ready for the eval runner. · **Risks:** PII redaction edge cases in CloudWatch traces (mitigation: Comprehend fallback + manual audit); Connect data format surprises (mitigation: build against exported JSONs while waiting for live environment) |
-| **2** | **Scoring engine and reports — weeks 9–16** | Hybrid eval runner scoring test cases: Gemini on audio (validated in Milestone 0 spike), Bedrock on text, calibration few-shot context loaded (FR-5, FR-6, NFR-3). Score consistency tuned to ≥90% verdict agreement (G-11). HTML reports generated for all three views (FR-7). Platform extensibility verified: no Connect-specific dependencies in core (NFR-4). · **Demo:** Score a dataset, show the report. Change a prompt, re-score, show the comparison report highlighting regressions and improvements. Show human vs. automated agreement. · **Risks:** Audio scoring inconsistent on subtle defects (mitigation: multiple tuning levers — temperature, prompt structure, few-shot selection; fall back to human-only for that assertion type); score consistency floor too low (mitigation: same levers; threshold may differ per assertion type) |
-| **3** | **Integration and MVP release — weeks 17–20** | End-to-end flow validated on real Connect environment: `/build` → `/baseline` → `/run` → `/report`. Cost within 10% of dry-run estimate (NFR-2). Framework packaged for reuse. · **Demo:** The MVP demo from PRD-7: "Here's a conversation where the agent mispronounced an account number — the human caught it, and so did the framework." Full cycle from raw Connect data to scored report. · **Risks:** Contract mismatches between phases (mitigation: this is what integration testing is for — budget 1–2 weeks); capacity squeeze if earlier milestones ran long (mitigation: cut NFR-4 verification to review-only, defer deep extensibility testing) |
+| **0** | **Pre-build spikes and setup — weeks 0–2 (January)** | **Audio evaluation spike (G-13):** test Gemini on 20 recordings with known defects — measure defect detection rate, run-to-run consistency, explanation quality, and cost. Nova Sonic 2.5 ruled out (conversational model, not evaluative — confirmed Dec 2026). **Transport spike (G-16):** three options — Chime PSTN (if account has access; closed to new customers Oct 2026), WebRTC, Connect Testing & Simulation APIs. Connect test environment provisioned. `spec.json` hand-written. · **Demo:** Spike results presented to pod; Gemini validation and transport decisions made. · **Risks:** ~~Connect environment not available~~ ✅ Julian's ACXD environment available (~1 hr setup); Gemini not reliable on audio evaluation (mitigation: transcript heuristics as fallback); Chime PSTN unavailable (mitigation: WebRTC or Connect Testing APIs) |
+| **1** | **Golden dataset and human baseline — weeks 3–6** | Data collection engine operational on Julian's ACXD environment: collectors find recordings, transcripts, traces; merge correlates correctly; PII redaction gate passes audit with synthetic data (FR-1, FR-2, FR-3). Human baseline tool functional: reviewer scores calibration cases for insurance flow; scores saved as immutable baselines (FR-4). · **Demo:** Walk through a real golden dataset built from Julian's Any Company Insurance flow; show a reviewer scoring a conversation; show the calibration partition ready for the eval runner. · **Risks:** ACXD artifact format surprises (mitigation: research confirmed standard Connect structure); PII gate logic edge cases (mitigation: synthetic data simplifies validation; Comprehend handles detection) |
+| **2** | **Scoring engine and reports — weeks 7–12** | Hybrid eval runner scoring test cases: Gemini on audio (validated in Milestone 0 spike), Bedrock on text, calibration few-shot context loaded (FR-5, FR-6, NFR-3). Scoring engine is rubric-driven — domain knowledge in spec.json and calibration data, not framework code. Score consistency tuned to ≥90% verdict agreement (G-11). HTML reports generated for all three views (FR-7). Platform extensibility verified: no Connect-specific dependencies in core (NFR-4). · **Demo:** Score a dataset, show the report. Change a prompt on Julian's insurance agent, re-score, show the comparison report highlighting regressions and improvements. Show human vs. automated agreement. · **Risks:** Audio scoring inconsistent on subtle defects (mitigation: multiple tuning levers — temperature, prompt structure, few-shot selection; fall back to human-only for that assertion type); score consistency floor too low (mitigation: same levers; threshold may differ per assertion type) |
+| **3** | **Integration and MVP release — weeks 13–14** | End-to-end flow validated on Julian's ACXD environment: `/build` → `/baseline` → `/run` → `/report`. Cost within 10% of dry-run estimate (NFR-2). Framework packaged for reuse. · **Demo:** The MVP demo from PRD-7: "Here's a conversation where the agent mispronounced an account number — the human caught it, and so did the framework." Full cycle on Julian's insurance flow from raw Connect data to scored report. · **Risks:** Contract mismatches between phases (mitigation: this is what integration testing is for — budget 1 week); lower risk than original estimate because single known environment |
 
 **Phase 2 milestones** (after MVP, subject to capacity and G-16 outcome):
 
@@ -187,11 +189,11 @@ Jake — SGI leadership
 - [x] Every milestone ends in something you can demo, with timing
 - [x] Risks and dependencies sit on the timeline (against a milestone)
 - [x] No unsourced statistics, savings or consumption figures
-- [ ] Gaps log: G-10 and G-18 have Priority = Before solution review and are still open
+- [x] Gaps log: G-18 closed (skills-only, Julian validated Dec 2026). G-10 still open — need Jamie/Jake for external early adopter
 
-**Readiness: Ready with gaps (2)**
+**Readiness: Ready with gap (1)**
 
 Top 3 to close before the solution review:
-1. **G-18 (developer portal)** — decide skills-only vs. local portal for MVP. Affects scope.
-2. **G-10 (early adopters)** — identify who validates the MVP. Affects Milestone 3 demo audience and success measurement.
-3. **Gemini API access** — secure Gemini API access before Milestone 0 ends. The audio evaluation spike validates Gemini on recordings with known defects. Nova Sonic 2.5 ruled out (conversational model, not evaluative).
+1. ~~**G-18 (developer portal)**~~ ✅ Closed — skills-only for MVP (Julian validated Dec 2026).
+2. **G-10 (early adopters)** — identify who validates the MVP. Julian's ACXD lab projects available as internal target; Jamie/Jake to confirm external early adopter.
+3. **Gemini API access** — secure Gemini API access before Milestone 0 ends. Julian's ACXD environment provides real recordings for the spike. Nova Sonic 2.5 ruled out (conversational model, not evaluative).
