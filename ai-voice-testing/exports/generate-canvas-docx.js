@@ -170,6 +170,7 @@ const compTable = new Table({
       ["AgentCore evals", "Slalom internal", "Does not support voice. Text/chat only", "Pod research"],
       ["CloudWatch + LLM via Miro", "Manual", "Ad-hoc, no repeatability, no scoring rubric", "Julian"],
       ["Agentic CX Designer", "AWS (new)", "Limited, platform-tied, no testing focus", "Jake"],
+      ["Connect Testing & Simulation", "AWS built-in (re:Invent 2026)", "Flow correctness only — no voice quality scoring (pronunciation, timing, cadence, tone). 5-min/50-turn limit", "re:Invent 2026"],
     ].map((row, i) =>
       new TableRow({
         children: row.map((val, j) =>
@@ -380,7 +381,7 @@ const doc = new Document({
         p(""),
         p([
           t("Positioning: ", { bold: true }),
-          t("The framework is an orchestration layer, not a competitor to these tools. DeepEval, AgentCore, and Connect analytics are pluggable components it can consume. The unique value is end-to-end voice testing — from test definition through simulated calls to audio quality scoring — which no single tool covers today."),
+          t("The framework is an orchestration layer, not a competitor to these tools. DeepEval, AgentCore, Connect analytics, and Connect Testing & Simulation are pluggable components it can consume or wrap. Connect's native testing covers flow correctness — the framework scores voice quality on actual audio, which no native tool evaluates. The unique value is end-to-end voice testing — from test definition through simulated calls to audio quality scoring — which no single tool covers today."),
         ]),
 
         // ===== BLOCK 6: GTM =====

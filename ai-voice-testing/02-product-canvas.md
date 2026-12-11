@@ -3,9 +3,9 @@ artifact: accelerator-product-canvas
 accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 2 of 5
-status: ready-for-prd
+status: ready-for-review
 updated: 2026-12-11
-evidence: { validated: 9, assumed: 5, gaps: 2 }
+evidence: { validated: 9, assumed: 5, gaps: 3 }
 profile:
   value_play: customer-efficiency
   audiences: [Customer, Slalom]
@@ -19,7 +19,7 @@ profile:
 
 | Block | Status |
 |---|---|
-| 1 Problem | 🟢 | 2 Segments | 🟢 | 3 UVP | 🟢 | 4 Solution | 🟢 | 5 Competitive | 🟢 | 6 GTM | 🟡 | 7 Effort | 🟡 | 8 Metrics | 🟢 | 9 Differentiation | 🟢 |
+| 1 Problem | 🟢 | 2 Segments | 🟢 | 3 UVP | 🟢 | 4 Solution | 🟢 | 5 Competitive | 🟢 | 6 GTM | 🟡 | 7 Effort | 🟢 | 8 Metrics | 🟢 | 9 Differentiation | 🟢 |
 
 ## 1 · Problem  🟢 Drafted
 1. **Human bottleneck on voice evaluation** — Every voice response must be heard by a person to evaluate pronunciation, timing, cadence, and conversational quality. Julian's team makes up to 100 manual calls per change; simple changes take hours, complex ones take days. (G-03, G-04)
@@ -67,8 +67,9 @@ Six capabilities backed by a shared core engine. Developers reach the engine thr
 | AgentCore agentic evals accelerator | Slalom internal | Does not support voice. Text/chat agent evaluation only. Inspiration but not extensible to audio. | Pod research |
 | CloudWatch + LLM via Miro | Manual workaround | Ad-hoc, no repeatability, no scoring rubric, no regression tracking. | Julian interview |
 | AWS Agentic CX Designer | AWS (new) | Limited, very platform-tied, doesn't integrate well with customers' mixed solutions. No testing focus. | Jake |
+| Connect Testing & Simulation | AWS built-in (re:Invent 2026) | Covers flow correctness with a synthetic customer (path validation, attribute checks, expected outcomes). Does **not** evaluate voice quality — no pronunciation, timing, cadence, or tone scoring. 5-min/50-turn limit per test. | re:Invent 2026 |
 
-**Positioning:** The framework is an **orchestration layer**, not a competitor to these tools. DeepEval, AgentCore, and Connect analytics are pluggable components it can consume. The unique value is end-to-end voice testing — from scenario generation through voice execution to audio quality scoring — which no single tool covers today.
+**Positioning:** The framework is an **orchestration layer**, not a competitor to these tools. DeepEval, AgentCore, Connect analytics, and Connect Testing & Simulation are pluggable components it can consume or wrap. Connect's native testing covers flow correctness — the framework scores voice quality on actual audio, which no native tool evaluates. The unique value is end-to-end voice testing — from scenario generation through voice execution to audio quality scoring — which no single tool covers today.
 
 ## 6 · GTM strategy  🟡 Drafted — needs validation
 **Route to market:** Slalom delivery engagements → embedded in Connect projects as a testing accelerator. Not a standalone product sale.
@@ -83,12 +84,13 @@ Six capabilities backed by a shared core engine. Developers reach the engine thr
 
 **Pricing model:** No direct pricing for MVP. Value captured through faster delivery (more projects) and higher win rate on Connect pursuits. Future: potential AWS Marketplace listing or customer licensing if demand warrants.
 
-## 7 · Level of effort  🟡 Drafted — validation-based estimates with AI-assisted development
+## 7 · Level of effort  🟢 Drafted — validation-based estimates, MVP scope decided
 
 With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: do collectors return correct data from real S3/CloudWatch, does PII redaction gate properly, do scoring prompts produce consistent results, does the timing profile match reality, does the generated caller behave realistically.
 
-**Pre-build: spike** (resolve before build starts — not counted in build time):
-- Transport spike (G-16): Chime SDK PSTN vs. WebRTC — 10 calls each
+**Pre-build: spikes** (resolve before build starts — not counted in build time):
+- Audio evaluation spike: Gemini on 20 recordings with known defects (riskiest assumption)
+- Transport spike (G-16): three options — Chime PSTN (if account has access; closed to new customers Oct 2026), WebRTC, Connect Testing & Simulation APIs
 
 **MVP build — full scope (validation-based, full-time days):**
 
@@ -126,15 +128,15 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 - **✅ Confirmed (2026-11-25):** Julian interview → G-14 (voice issues regularly escape to real calls — pronunciation, persona, empathy). Qualitative baseline established; formal false-negative rate deferred to post-MVP.
 - **During build phase:** Tuning target during `/run` development → G-11 (score consistency). Define a minimum acceptable bar early (e.g., same verdict on 90%+ of repeated runs), then iterate empirically through prompt tuning, temperature settings, and few-shot example selection.
 
-| Metric | Category | Baseline | Target | How measured |
-|---|---|---|---|---|
-| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 10× manual volume (1,000+ automated scenarios) | Count automated scenarios vs. manual per agent change |
-| Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | Wall-clock time: manual test cycle vs. framework run |
-| Edge case / adversarial coverage | Quality | Near zero (manual) | 50+ scenarios per agent | Count of adversarial/edge scenarios executed per run |
-| Score consistency (run-to-run) | Reliability | Determined empirically during `/run` build (G-11) | ≥0.90 agreement across repeated runs | Pass the same recording to the same scoring agent N times with identical prompt/model/config; measure score and verdict variance across runs |
-| Agent quality — false negatives | Guardrail | Qualitative — Julian confirmed voice issues regularly escape manual testing: pronunciation (acronyms, number formatting), persona tuning (accent, tone, speed, empathy). Formal false-negative rate deferred to post-MVP. (G-14, Julian 2026-11-25) | ≤5% false negative rate | **Post-MVP sampling loop:** Framework scores a test run → human evaluators review a random sample of the same recordings via the eval UI → any recording the framework passed but the human failed is a false negative. Rate = (framework-pass ∩ human-fail) / total human-fail. Related to G-11 (G-11 measures run-to-run reproducibility; this measures whether the scorer catches real defects). |
-| Conversation defect rate | Quality | TBD — human eval UI during build | Trend downward across agent iterations | Human reviewers read the transcription in the eval UI and flag defects per turn (e.g., wrong info, pronunciation issue, awkward handoff, guardrail violation, hallucination). Defect rate = flagged turns / total turns in the conversation. Tracked per agent version to show whether changes improve or regress quality. |
-| Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | Eval UI usage metrics |
+| Metric | Category | Baseline | Target | By when | How measured |
+|---|---|---|---|---|---|
+| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 10× manual volume (1,000+ automated scenarios) | End of MVP | Count automated scenarios vs. manual per agent change |
+| Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | End of MVP | Wall-clock time: manual test cycle vs. framework run |
+| Edge case / adversarial coverage | Quality | Near zero (manual) | 50+ scenarios per agent | End of MVP | Count of adversarial/edge scenarios executed per run |
+| Score consistency (run-to-run) | Reliability | Determined empirically during `/run` build (G-11) | ≥0.90 agreement across repeated runs | During build | Pass the same recording to the same scoring agent N times with identical prompt/model/config; measure score and verdict variance across runs |
+| Agent quality — false negatives | Guardrail | Qualitative — Julian confirmed voice issues regularly escape manual testing: pronunciation (acronyms, number formatting), persona tuning (accent, tone, speed, empathy). Formal false-negative rate deferred to post-MVP. (G-14, Julian 2026-11-25) | ≤5% false negative rate | Post-MVP | **Sampling loop:** Framework scores a test run → human evaluators review a random sample of the same recordings via the eval UI → any recording the framework passed but the human failed is a false negative. Rate = (framework-pass ∩ human-fail) / total human-fail. Related to G-11 (G-11 measures run-to-run reproducibility; this measures whether the scorer catches real defects). |
+| Conversation defect rate | Quality | TBD — human eval UI during build | Trend downward across agent iterations | Ongoing post-MVP | Human reviewers flag defects per turn. Defect rate = flagged turns / total turns. Tracked per agent version to show whether changes improve or regress quality. |
+| Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | During build | Eval UI usage metrics |
 
 ## 9 · Differentiation  🟢 Drafted
 **What makes this defensible:**
@@ -148,7 +150,7 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 ## Coherence check
 - [x] Features ↔ problems — Each problem in block 1 maps to a specific capability in block 4
 - [x] UVP ↔ early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience
-- [ ] Effort ↔ capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP split (4 skills first): ~3–4 months. `/generate` is ~1/3 of total effort. Pending product validation on scope.
+- [x] Effort ↔ capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP scope decided: 4 skills first (~18–26 days, ~3–4 months). Phase 2 adds `/sync`, `/generate`, Terraform. Capacity math confirmed in PRD-7 and project plan.
 - [x] Metrics ↔ UVP — "10× volume" and "score consistency" directly validate the UVP claims
 
 ## Riskiest assumption
