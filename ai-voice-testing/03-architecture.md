@@ -504,18 +504,13 @@ The score matrix is versioned with the agent's IaC. The eval run record captures
 
 The runner loads the **calibration set** from the dataset — conversations with human-scored defects — and includes them as few-shot examples in the scoring prompt. This anchors the LLM judge: "here's what a pronunciation defect looks like, here's how a human scored it." Only eval-set cases are actually scored; calibration cases are context, not inputs.
 
-### Hybrid model split (G-07, G-15, G-13 reopened)
+### Hybrid model split (G-07, G-13, G-15)
 
-Two candidates for audio evaluation (spike in Milestone 0 decides):
+**Gemini** handles audio evaluation — voice quality assertions (pronunciation, timing, cadence, tone). Passes recording + calibration examples via Google's API. Cross-cloud dependency, but it's a narrow integration point (one assertion type), and Gemini is the only model with proven native audio interpretation suitable for analytical evaluation. Nova Sonic 2.5 (re:Invent 2026) was investigated but is a *conversational* speech-to-speech model designed to build voice agents, not to analytically score audio quality.
 
-- **Gemini** — proven audio interpretation via Google's API. Passes recording + calibration examples. Cross-cloud dependency (narrow integration point).
-- **Nova Sonic 2.5** (re:Invent 2026) — true speech-to-speech model in Bedrock with improved reasoning and 1M context. Processes audio natively, not transcribe-then-evaluate like the original Nova Sonic. If it can reliably *score* voice quality (not just *converse*), it eliminates the Gemini dependency entirely — everything stays on Bedrock.
-
-**Bedrock** handles all text-based assertions regardless — response accuracy, guardrails, flow correctness. Called via AWS Bedrock API + calibration examples.
+**Bedrock** handles all text-based assertions — response accuracy, guardrails, flow correctness, KB usage, scenario expectations. Called via AWS Bedrock API + calibration examples.
 
 The runner manages both API calls per test case. If a test case has no recording (`audio_blocked` or missing, or a fast-lane text-only run), voice quality assertions are skipped — the test case is still scored on text assertions. Calls placed by `/generate` always have recordings, so they get the full assertion set.
-
-**Spike design (Milestone 0):** Score 20 recordings with known defects through both Nova Sonic 2.5 and Gemini. Compare: (a) defect detection rate, (b) run-to-run consistency, (c) explanation quality, (d) cost per recording. Pick the model that meets the bar; if both do, prefer Nova Sonic 2.5 (single-cloud, lower latency).
 
 ### Scoring rubric
 
@@ -950,7 +945,7 @@ No significant gaps at this scale.
 4. ~~**Gemini latency and cost**~~ — Resolved. Gemini tokenizes audio at ~32 tokens/second (~1,920 tokens/min). At Flash-tier pricing (~$0.002/min of audio), a 200-recording run with 3-min average conversations costs ~$1.15. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. Cost is negligible at this scale; 9.5-hour per-prompt limit is well above any single conversation.
 5. ~~**Assertion extensibility**~~ — Addressed by the score matrix: devs add entries to the Terraform `rubric` block, no code changes needed.
 6. **Caller transport** (G-16) — Three options post re:Invent 2026: (A) Chime PSTN if account has access (closed to new customers Oct 2026), (B) WebRTC, (C) Connect Testing & Simulation APIs. Spike compares audio fidelity, barge-in, engineering effort, cost, and whether C produces usable S3 recordings.
-7a. **Connect Testing & Simulation positioning** (G-20) — Connect's native testing covers flow correctness with a synthetic customer but not voice quality. Decide during the spike: wrap the native APIs (saves transport engineering) or build standalone (more control).
+7a. **Connect Testing & Simulation positioning** — Connect's native testing covers flow correctness with a synthetic customer but not voice quality. The G-16 spike decides: wrap the native APIs (saves transport engineering) or build standalone (more control).
 7. ~~**Terraform coverage of Connect AI agents**~~ (G-17) — Reframed: not a blocker. Where Connect AI agent resources aren't in the `aws` or `awscc` providers, `covers` falls back to plain string IDs — the same mechanism the platform-agnostic boundary uses. Change-aware selection loses precision (those scenarios run unconditionally), but the spec validates, calls run, and scoring works. Desk research still useful to know which resources get the full experience.
 8. **Developer portal** (G-18) — Adopt the portal option for MVP (local only), or skills only? Decide at solution review.
 9. ~~**Timing profile accuracy**~~ (G-19) — Reframed: not a pre-build spike. Sample size depends on actual variance in real contact timing data, only discoverable by building `/sync` and running it against real flows. Tuning target during `/sync` development: build the extraction, run at 10/20/30 contacts per path, see where p95 stabilizes. Configured-only profiles validated by placing test calls during the same build.

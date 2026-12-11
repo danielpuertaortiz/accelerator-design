@@ -107,6 +107,7 @@ const nonGoalsTable = makeTable(
     ["General-purpose AI eval framework", "The framework orchestrates voice-specific testing. General evaluation is handled by pluggable components."],
     ["Test non-Connect platforms in MVP", "Connect is the first target. Adding another platform means writing new collectors and transport, not rebuilding the engine. No AWS lock-in in the core."],
     ["Tool specific to ACXD", "The framework tests any Connect voice agent regardless of how it was built. The testing surface is the flow and its artifacts, not the authoring tool."],
+    ["Replace Connect's native Testing & Simulation", "Connect (re:Invent 2026) has built-in flow correctness testing with a synthetic customer. We score voice quality on actual audio, which Connect doesn't evaluate. The framework may wrap the native APIs but doesn't rebuild what they already do."],
     ["Automate full CI/CD pipeline", "MVP is developer-driven. CI/CD integration is a future extension."],
     ["Production monitoring or alerting", "Testing tool for the dev cycle. Surfaces errors in its own records/reports, but doesn't watch live production agents."],
     ["Pool customer data across engagements", "Each engagement's data stays with that customer. The moat is in framework design and team know-how."],
@@ -201,7 +202,7 @@ const depsTable = makeTable(
   ["Dependency", "Owner", "Status", "Impact if late"],
   [
     ["Connect test instance with Contact Lens", "Julian/Pod", "Requested", "Blocks validation of /sync, /build, /generate, integration"],
-    ["Gemini API access", "Pod", "Not secured", "Required for full architecture — blocks voice quality scoring, the core differentiator"],
+    ["Gemini API access for audio evaluation", "Pod", "Not secured", "Required for the full architecture — Gemini is the only model that evaluates voice quality directly from audio. Nova Sonic 2.5 investigated (re:Invent 2026) and ruled out — it's conversational, not analytical"],
     ["Bedrock API access", "Pod", "Available", "Low risk — standard access"],
     ["Transport spike (G-16)", "Adrian", "Open", "Blocks /generate — largest build phase"],
     ["Early adopter identified (G-10)", "Jamie/Jake", "Open", "Weaker validation feedback loop"],
@@ -215,9 +216,9 @@ const RISK_COL = [3200, 700, 700, 3560, 1200];
 const risksTable = makeTable(
   ["Risk", "Like.", "Impact", "Mitigation", "Gap"],
   [
-    ["⚠️ Gemini can't reliably evaluate voice quality", "Med", "High", "Spike before build; fall back to transcript heuristics if needed", "Riskiest"],
+    ["⚠️ Gemini can't reliably evaluate voice quality", "Med", "High", "Spike before build: score 20 recordings with known defects, measure consistency. Nova Sonic 2.5 investigated and ruled out (conversational, not analytical). If Gemini fails, fall back to transcript heuristics", "Riskiest"],
     ["PII leaks into dataset", "Low", "High", "Layered redaction + gate policy + manual audit", "NFR-1"],
-    ["Neither transport option works well", "Low", "High", "Text API fast lane as fallback; defer voice calls to Phase 2", "G-16"],
+    ["No transport option works well for simulated calls", "Low", "High", "Three options post re:Invent: Chime PSTN (if account has access), WebRTC, Connect Testing & Simulation APIs. Text API fast lane as fallback", "G-16"],
     ["Score consistency floor too low", "Med", "Med", "Tuning target; multiple levers; fallback to human-only per type", "G-11"],
     ["Connect test env not available for Jan", "Med", "High", "Julian's CloudFormation template; build against exported JSONs", "—"],
     ["Part-time capacity stretches timeline", "Med", "Med", "MVP/Phase 2 split; cut to 4 skills if needed", "—"],
@@ -396,7 +397,7 @@ const doc = new Document({
           spacing: { before: 120, after: 60 },
         }),
         new Paragraph({
-          children: [t("If Gemini's audio evaluation isn't reliable, the voice-native UVP collapses to text-only — the same gap every competitor has. Must spike before build starts.", { size: 22, color: WHITE })],
+          children: [t("Nova Sonic 2.5 (re:Invent 2026) was investigated and ruled out — it's conversational, not analytical. If Gemini fails, the voice-native UVP collapses to text-only. Must spike before build starts.", { size: 22, color: WHITE })],
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
           indent: { left: 180, right: 180 },
           spacing: { before: 0, after: 200 },
@@ -427,7 +428,7 @@ const doc = new Document({
         p(""),
         subHeading("Open Questions"),
         p("[ ] Who are the early adopters? — Owner: Jamie (G-10)"),
-        p("[ ] Chime PSTN or WebRTC for the voice caller transport? — Owner: Adrian (G-16)"),
+        p("[ ] Transport: Chime PSTN (if available), WebRTC, or Connect Testing & Simulation? — Owner: Adrian (G-16)"),
         p("[ ] Developer portal in MVP or skills only? — Owner: Pod + Jamie/Jake (G-18)"),
 
         new Paragraph({ children: [new PageBreak()] }),
@@ -455,7 +456,7 @@ const doc = new Document({
         p([t("Top 3 to close before the solution review:", { bold: true })]),
         p("1. G-18 (developer portal) — decide skills-only vs. local portal for MVP", { indent: { left: 360 } }),
         p("2. G-10 (early adopters) — identify who validates the MVP", { indent: { left: 360 } }),
-        p("3. Riskiest assumption — plan the Gemini audio evaluation spike before build starts", { indent: { left: 360 } }),
+        p("3. Riskiest assumption — Gemini audio evaluation spike (20 recordings, known defects). Must complete before build starts", { indent: { left: 360 } }),
       ],
     },
   ],

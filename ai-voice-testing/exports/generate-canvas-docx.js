@@ -467,7 +467,7 @@ const doc = new Document({
         }),
         new Paragraph({
           children: [
-            t("The hybrid architecture decision (G-15) commits to Gemini for voice_quality assertions. But we haven't validated that Gemini's audio interpretation produces scores on pronunciation, cadence, tone, and timing that are consistent run-to-run (G-11) and meaningful enough to replace human listeners. If Gemini's audio evaluation isn't reliable, the voice-native UVP collapses back to text-only — the same gap every competitor has. Must spike before build starts in January.", { size: 22, color: WHITE }),
+            t("Nova Sonic 2.5 (re:Invent 2026) was investigated and ruled out — it's a conversational speech-to-speech model, not an analytical audio evaluator. Gemini remains the only viable candidate. If Gemini's audio evaluation isn't reliable, the voice-native UVP collapses back to text-only — the same gap every competitor has. Must spike before build starts in January.", { size: 22, color: WHITE }),
           ],
           spacing: { before: 0, after: 200 },
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
@@ -475,7 +475,7 @@ const doc = new Document({
         }),
         p([
           t("Previous riskiest (resolved): ", { bold: true, italics: true, color: GRAY }),
-          t("G-13 / G-15 — whether Bedrock could handle audio evaluation. Answer: no. Decision: hybrid architecture with Gemini for audio, Bedrock for text.", { italics: true, color: GRAY }),
+          t("G-13 / G-15 — whether Bedrock could handle audio evaluation. Answer: no (original Nova Sonic transcribed first). Nova Sonic 2.5 (re:Invent 2026) investigated Dec 2026 — still conversational, not analytical. Decision stands: hybrid architecture with Gemini for audio, Bedrock for text.", { italics: true, color: GRAY }),
         ]),
 
         // Page break
