@@ -5,7 +5,7 @@ pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 4 of 5
 status: ready-for-review
 readiness: Ready with gaps (2)
-updated: 2026-12-10
+updated: 2026-12-11
 profile:
   value_play: customer-efficiency
   audiences: [Customer, Slalom]
@@ -43,6 +43,7 @@ sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, bui
 | Build a general-purpose AI evaluation framework | The framework orchestrates voice-specific testing. General evaluation (text accuracy, RAG quality) is handled by pluggable components like DeepEval or AgentCore. (PC-5, G-01) |
 | Test non-Connect voice platforms in MVP | Connect is the first target, but the framework is designed so adding another platform (Genesys, Twilio) means writing new collectors and transport, not rebuilding the engine. No AWS-specific dependencies in the core. (PS-05, SME interviews) |
 | Build a tool specific to ACXD / AI Agents framework | The framework tests any Connect voice agent regardless of how it was built. Julian's team uses ACXD, but the testing surface is the Connect flow and its artifacts, not the authoring tool. (SME interviews) |
+| Replace Connect's native Testing & Simulation | Connect (re:Invent 2026) now has built-in flow correctness testing with a synthetic customer. That covers path validation — we score voice quality on the actual audio, which Connect's native testing doesn't evaluate. The framework may wrap the native APIs (G-20) but doesn't rebuild what they already do. |
 | Automate the full CI/CD pipeline | MVP is developer-driven — the dev runs skills manually during the inner loop. CI/CD integration (run on Terraform PRs, attach reports) is a future extension. |
 | Production monitoring or alerting | The framework is a testing tool for the dev cycle, not a production observability layer. It surfaces errors from its own runs (failed collectors, redaction failures, call outcomes, scoring issues) in the same immutable records and reports — but it doesn't watch a live production agent or send alerts. Post-deployment monitoring stays with Connect's native tools. |
 | Pooling or sharing customer data across engagements | Each engagement's data stays with that customer. The reusability moat is in the framework design and team know-how, not a central data repository. (PC-9) |
@@ -124,7 +125,7 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 | Dependency | Owner | Status | Impact if late |
 |---|---|---|---|
 | Real Connect test instance with Contact Lens enabled, deployed agent, phone number, and recent traffic | Julian / Pod | Requested (ServiceNow) + Julian sharing hotel workshop CloudFormation template | Blocks validation of `/sync`, `/build`, `/generate`, and integration. Can build code but can't validate it |
-| Gemini API access for audio evaluation | Pod | Not yet secured | Required for the full architecture to work — Gemini is the only model that evaluates voice quality directly from audio. Blocks `/run` voice quality scoring, which is the core differentiator. Without it, the voice-native UVP is not achievable |
+| Audio evaluation model access (G-13 reopened) | Pod | Not yet secured | Need Gemini API access **and/or** Bedrock Nova Sonic 2.5 access. Nova Sonic 2.5 (re:Invent 2026) is speech-to-speech and may handle audio evaluation natively — if it works, Gemini dependency is eliminated. Spike tests both in Milestone 0 |
 | Bedrock API access with pinned model IDs | Pod | Available via Slalom AWS account | Low risk — standard access |
 | Transport spike (G-16) completed before `/generate` build | Adrian | Open | Blocks the largest build phase (10–15 days). Must resolve before January |
 | Early adopter identified (G-10) | Jamie / Jake | Open | Affects who we validate with. MVP can proceed without it but validation feedback loop is weaker |
@@ -134,9 +135,9 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 
 | Risk | Likelihood | Impact | Mitigation | Gap |
 |---|---|---|---|---|
-| ⚠️ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle pronunciation/timing defects | Medium | High — voice-native UVP collapses to text-only, same as every competitor | Spike before build: score 20 recordings with known defects, measure consistency and defect detection rate. If Gemini fails, fall back to transcript-based heuristics for voice quality (weaker but functional) | Riskiest assumption |
+| ⚠️ No model can reliably evaluate voice quality from audio — scores are inconsistent or miss subtle pronunciation/timing defects | Medium | High — voice-native UVP collapses to text-only, same as every competitor | Spike before build: test both Nova Sonic 2.5 (Bedrock) and Gemini on 20 recordings with known defects. Two candidates doubles the chance of success. If both fail, fall back to transcript-based heuristics (weaker but functional) | Riskiest assumption (G-13) |
 | PII leaks into the dataset despite redaction gate | Low | High — compliance incident | Layered redaction (Contact Lens + Comprehend fallback), gate policy (failed redaction = excluded artifact), manual audit of redacted output during `/build` validation | NFR-1 |
-| Transport spike reveals neither Chime PSTN nor WebRTC works well for simulated calls | Low | High — `/generate` architecture needs rethinking | Text API fast lane (option C) as fallback for iteration; defer full voice calls to Phase 2 if needed | G-16 |
+| Transport spike reveals no option works well for simulated calls | Low | High — `/generate` architecture needs rethinking | Three options post re:Invent: Chime PSTN (if account has access — closed to new customers Oct 2026), WebRTC, or Connect Testing & Simulation APIs (G-20). Text API fast lane as fallback; defer full voice calls to Phase 2 if needed | G-16 |
 | Score consistency (G-11) floor is too low for trust | Medium | Medium — framework produces results but teams don't trust them | Tuning target during build; multiple levers (temperature, prompt structure, few-shot selection). If floor is unacceptable for one assertion type, that type falls back to human-only scoring | G-11 |
 | Connect test environment not available in time for January build start | Medium | High — blocks all validation work | Julian's hotel workshop CloudFormation as backup; pod can build code against exported flow JSONs and synthetic data while waiting | — |
 | Part-time capacity (10 hrs/week) stretches the timeline beyond stakeholder patience | Medium | Medium — scope must be aggressive on cuts | MVP/Phase 2 split already designed; cut to 4 skills if needed | — |
@@ -181,7 +182,8 @@ Run `/build` on a real Connect environment → human scores calibration cases vi
 
 **Open questions**
 - [ ] Who are the early adopters? — Owner: Jamie (G-10)
-- [ ] Chime PSTN or WebRTC for the voice caller transport? — Owner: Adrian (G-16)
+- [ ] Transport: Chime PSTN (if account has access), WebRTC, or Connect Testing & Simulation APIs? — Owner: Adrian (G-16, G-20)
+- [ ] Can Nova Sonic 2.5 evaluate voice quality from audio, eliminating Gemini dependency? — Owner: Adrian (G-13)
 - [ ] Developer portal in MVP (local only) or skills only? — Owner: Pod + Jamie/Jake (G-18)
 
 ## Solution review readiness
@@ -202,4 +204,4 @@ Run `/build` on a real Connect environment → human scores calibration cases vi
 Top 3 to close before the solution review:
 1. **G-18 (developer portal)** — decide skills-only vs. local portal for MVP. Affects scope and effort.
 2. **G-10 (early adopters)** — identify who validates the MVP. Affects feedback loop quality.
-3. **Riskiest assumption** — plan the Gemini audio evaluation spike (20 recordings, known defects, measure consistency). Must complete before build starts in January.
+3. **Riskiest assumption** — audio evaluation spike: test both Nova Sonic 2.5 and Gemini on 20 recordings with known defects. If Nova Sonic 2.5 works, Gemini dependency is eliminated. Must complete before build starts in January.

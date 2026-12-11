@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 3 of 5
 status: draft
-updated: 2026-12-04
+updated: 2026-12-11
 depends-on: [02-product-canvas]
 ---
 
@@ -373,15 +373,16 @@ This reverses the earlier G-07 decision ("no telephony, no Polly, no agent-to-ag
 | **Telephony transport** | Carries audio into and out of the Connect contact | See transport options below |
 | **Call orchestrator** | Runs a campaign: concurrency limits, budget, retries, and tagging each contact with `eval_run_id` and `scenario_id` | Engine code; Step Functions for large campaigns |
 
-### Transport options (spike before build)
+### Transport options (spike before build — updated Dec 2026)
 
 | Option | How it reaches Connect | Pros | Cons |
 |---|---|---|---|
-| **A. Chime SDK PSTN audio (SIP media application)** | A Lambda-driven SIP media application calls the test Connect number (or Connect calls it out); the caller agent plays and records audio per turn | Real phone path, real audio codecs and latency, well documented | Per-minute telephony cost, turn-based audio control (barge-in harder) |
+| **A. Chime SDK PSTN audio (SIP media application)** | A Lambda-driven SIP media application calls the test Connect number (or Connect calls it out); the caller agent plays and records audio per turn | Real phone path, real audio codecs and latency, well documented | Per-minute telephony cost, turn-based audio control (barge-in harder). **⚠️ Closed to new customers Oct 2026** — only viable if the account already has SIP Media Application provisioned |
 | **B. Connect WebRTC contact (`StartWebRTCContact`)** | A headless WebRTC client joins the contact, streaming audio in both directions | No phone network, full-duplex audio (natural barge-in) | More engineering (headless media client), less like a real phone call |
-| **C. Text APIs + Polly rendering (fast lane)** | Agent turns run through text APIs; responses are rendered with the same Polly voice Connect uses | Cheapest and fastest, no call needed | No real timing, latency, or barge-in; pronunciation approximation only |
+| **C. Connect Testing & Simulation (re:Invent 2026)** | Connect's native synthetic customer creates contacts internally — no phone calls to external numbers. Uses scenario briefs (reason, outcome, inputs) and personas (language, voice, emotion). Visual designer + programmatic APIs | No telephony cost, no transport engineering, built-in transcript/result output, up to 5 concurrent tests | 5-min / 50-turn limit per test, flow correctness only (no audio quality scoring), less control over caller behavior. We'd wrap the API and add our scoring layer on top |
+| **D. Text APIs + Polly rendering (fast lane)** | Agent turns run through text APIs; responses are rendered with the same Polly voice Connect uses | Cheapest and fastest, no call needed | No real timing, latency, or barge-in; pronunciation approximation only |
 
-Recommendation: A or B for the voice regression suite (decided by the spike), C as a quick pre-check during prompt iteration.
+Recommendation: Spike compares B and C for the voice regression suite (A only if account has SIP access), D as a quick pre-check during prompt iteration. C is attractive because it eliminates transport engineering, but the framework still needs real audio for voice quality scoring — C produces transcripts and pass/fail results, not recordings the scorer can hear. The spike must determine if C's contacts produce Connect recordings in S3 (usable by our scorer) or only internal results.
 
 ### How it works
 
@@ -503,12 +504,18 @@ The score matrix is versioned with the agent's IaC. The eval run record captures
 
 The runner loads the **calibration set** from the dataset — conversations with human-scored defects — and includes them as few-shot examples in the scoring prompt. This anchors the LLM judge: "here's what a pronunciation defect looks like, here's how a human scored it." Only eval-set cases are actually scored; calibration cases are context, not inputs.
 
-### Hybrid model split (G-07, G-15)
+### Hybrid model split (G-07, G-15, G-13 reopened)
 
-- **Gemini** handles audio evaluation — it's the only model that can interpret voice quality directly from audio. Called via Google's API, passing the recording + calibration examples.
-- **Bedrock** handles all text-based assertions — response accuracy, guardrails, flow correctness. Called via AWS Bedrock API + calibration examples.
+Two candidates for audio evaluation (spike in Milestone 0 decides):
+
+- **Gemini** — proven audio interpretation via Google's API. Passes recording + calibration examples. Cross-cloud dependency (narrow integration point).
+- **Nova Sonic 2.5** (re:Invent 2026) — true speech-to-speech model in Bedrock with improved reasoning and 1M context. Processes audio natively, not transcribe-then-evaluate like the original Nova Sonic. If it can reliably *score* voice quality (not just *converse*), it eliminates the Gemini dependency entirely — everything stays on Bedrock.
+
+**Bedrock** handles all text-based assertions regardless — response accuracy, guardrails, flow correctness. Called via AWS Bedrock API + calibration examples.
 
 The runner manages both API calls per test case. If a test case has no recording (`audio_blocked` or missing, or a fast-lane text-only run), voice quality assertions are skipped — the test case is still scored on text assertions. Calls placed by `/generate` always have recordings, so they get the full assertion set.
+
+**Spike design (Milestone 0):** Score 20 recordings with known defects through both Nova Sonic 2.5 and Gemini. Compare: (a) defect detection rate, (b) run-to-run consistency, (c) explanation quality, (d) cost per recording. Pick the model that meets the bar; if both do, prefer Nova Sonic 2.5 (single-cloud, lower latency).
 
 ### Scoring rubric
 
@@ -942,7 +949,8 @@ No significant gaps at this scale.
 3. ~~**Inter-rater reliability**~~ — Resolved. Single reviewer for now. The baseline is scored infrequently (initial calibration + occasional refresh), so multi-reviewer agreement and conflict resolution aren't worth the investment at this scale. Revisit if the team grows or baseline frequency increases.
 4. ~~**Gemini latency and cost**~~ — Resolved. Gemini tokenizes audio at ~32 tokens/second (~1,920 tokens/min). At Flash-tier pricing (~$0.002/min of audio), a 200-recording run with 3-min average conversations costs ~$1.15. Latency is seconds per recording — parallel scoring keeps wall-clock time manageable. Cost is negligible at this scale; 9.5-hour per-prompt limit is well above any single conversation.
 5. ~~**Assertion extensibility**~~ — Addressed by the score matrix: devs add entries to the Terraform `rubric` block, no code changes needed.
-6. **Caller transport** (G-16) — Chime SDK PSTN audio (A) vs. Connect WebRTC contact (B). Spike: place 10 scripted calls each, compare audio fidelity, barge-in support, engineering effort, and cost per minute.
+6. **Caller transport** (G-16) — Three options post re:Invent 2026: (A) Chime PSTN if account has access (closed to new customers Oct 2026), (B) WebRTC, (C) Connect Testing & Simulation APIs. Spike compares audio fidelity, barge-in, engineering effort, cost, and whether C produces usable S3 recordings.
+7a. **Connect Testing & Simulation positioning** (G-20) — Connect's native testing covers flow correctness with a synthetic customer but not voice quality. Decide during the spike: wrap the native APIs (saves transport engineering) or build standalone (more control).
 7. ~~**Terraform coverage of Connect AI agents**~~ (G-17) — Reframed: not a blocker. Where Connect AI agent resources aren't in the `aws` or `awscc` providers, `covers` falls back to plain string IDs — the same mechanism the platform-agnostic boundary uses. Change-aware selection loses precision (those scenarios run unconditionally), but the spec validates, calls run, and scoring works. Desk research still useful to know which resources get the full experience.
 8. **Developer portal** (G-18) — Adopt the portal option for MVP (local only), or skills only? Decide at solution review.
 9. ~~**Timing profile accuracy**~~ (G-19) — Reframed: not a pre-build spike. Sample size depends on actual variance in real contact timing data, only discoverable by building `/sync` and running it against real flows. Tuning target during `/sync` development: build the extraction, run at 10/20/30 contacts per path, see where p95 stabilizes. Configured-only profiles validated by placing test calls during the same build.
