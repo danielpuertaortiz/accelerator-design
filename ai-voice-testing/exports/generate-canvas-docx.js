@@ -140,7 +140,7 @@ const summaryTable = new Table({
     }),
     new TableRow({
       children: [
-        cell("~35–52 validation days; 5–7 months full scope, 3–4 months MVP split", { width: COL_W }),
+        cell("~25–33 validation days; MVP: 13–16 days (~2–2.5 mo); Phase 2: 12–17 days", { width: COL_W }),
         cell("10x test volume, 80% cycle reduction, ≥0.90 consistency", { width: COL_W }),
         cell("Voice-native eval, end-to-end orchestration, platform-extensible", { width: COL_W }),
       ],
@@ -163,7 +163,7 @@ const compTable = new Table({
       ],
     }),
     ...[
-      ["Manual phone testing", "Status quo", "Doesn't scale — caps at a handful of tests per change", "Julian"],
+      ["Manual phone testing", "Status quo", "Doesn't scale — up to 100 manual calls per change, taking hours to days", "Julian"],
       ["Connect chat test tool", "Built-in", "Text only. Misses pronunciation, timing, cadence, tone", "Julian"],
       ["Contact search + transcripts", "Built-in", "Post-hoc and reactive. Finds problems after customers experience them", "Julian"],
       ["DeepEval", "OSS framework", "Not voice-native. Evaluates text, not audio quality", "Julian"],
@@ -221,11 +221,11 @@ const metricsTable = new Table({
       ),
     }),
     ...[
-      ["Test scenarios generated", "Adoption", "TBD (G-03)", "10x manual", "Count automated vs. manual"],
-      ["Time to test a change", "Efficiency", "TBD (G-04)", "80% reduction", "Wall-clock comparison"],
+      ["Test scenarios generated", "Adoption", "~100 manual calls/change (Julian 2026-11-25)", "10x manual (1,000+)", "Count automated vs. manual"],
+      ["Time to test a change", "Efficiency", "Hours to days per change (Julian 2026-11-25)", "Minutes (80% cut)", "Wall-clock comparison"],
       ["Edge case coverage", "Quality", "Near zero", "50+ scenarios", "Count per run"],
-      ["Score consistency", "Reliability", "TBD (G-11)", ">=0.90", "N-run variance test"],
-      ["False negatives", "Guardrail", "TBD (G-14)", "<=5%", "Post-MVP sampling loop"],
+      ["Score consistency", "Reliability", "Empirical (G-11 during build)", ">=0.90", "N-run variance test"],
+      ["False negatives", "Guardrail", "Qualitative (G-14, Julian)", "<=5%", "Post-MVP sampling loop"],
       ["Conversation defect rate", "Quality", "TBD", "Trend down", "Flagged turns / total turns"],
       ["Human eval throughput", "Baseline", "N/A", "50 rec/hr", "Eval UI metrics"],
     ].map((row, i) =>
@@ -291,8 +291,8 @@ const doc = new Document({
 
         // Pod + date
         labelLine("Pod:", "Daniel Puerta, Adrian Gutierrez Rodriguez"),
-        labelLine("Date:", "November 23, 2026"),
-        labelLine("Status:", "Ready for PRD"),
+        labelLine("Date:", "December 11, 2026"),
+        labelLine("Status:", "Ready for review"),
         labelLine("Platform:", "AWS (Amazon Connect)"),
         labelLine("Value play:", "Customer efficiency"),
         p("", { after: 200 }),
@@ -326,7 +326,7 @@ const doc = new Document({
         sectionHeading("1 · Problem"),
         p([
           t("1. Human bottleneck on voice evaluation", { bold: true }),
-          t(" — Every voice response must be heard by a person to evaluate pronunciation, timing, cadence, and conversational quality. This caps test volume at a handful of calls per change."),
+          t(" — Every voice response must be heard by a person to evaluate pronunciation, timing, cadence, and conversational quality. Julian's team makes up to 100 manual calls per change; simple changes take hours, complex ones take days."),
         ]),
         p([
           t("2. Chat tests miss voice defects", { bold: true }),
@@ -352,7 +352,7 @@ const doc = new Document({
         p([t("Slalom", { bold: true }), t(" — Delivery teams building Connect solutions; high demand, low capacity in voice AI (Jamie)")], { indent: { left: 360 } }),
         p([t("AWS", { bold: true }), t(" — Amazon Connect team and field; Julian's team confirmed the pain is real")], { indent: { left: 360 } }),
         p(""),
-        labelLine("Early adopters:", "[TBD — G-10] Candidates: Julian's Connect practice team at Slalom, an active Slalom Connect delivery engagement, or a customer team that just shipped a voice agent and felt the testing pain. Jamie/Jake to identify."),
+        labelLine("Early adopters:", "[TBD — G-10] Julian's ACXD \"Any Company Insurance\" lab projects serve as internal target (~1 hr setup). Jamie/Jake to confirm external early adopter from active Connect delivery engagement."),
 
         // ===== BLOCK 3: UVP =====
         sectionHeading("3 · Unique Value Proposition"),
@@ -368,7 +368,7 @@ const doc = new Document({
 
         // ===== BLOCK 4: SOLUTION =====
         sectionHeading("4 · Solution"),
-        p("Six capabilities backed by a shared core engine. Tests as code in Terraform. Hybrid model: Gemini Flash for audio, Bedrock for text. Real simulated calls via /generate."),
+        p("Six capabilities backed by a shared core engine. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro). MVP: skills-only; portal deferred to Phase 2. Tests as code in Terraform. Hybrid model: Gemini Flash for audio, Bedrock for text."),
         p(""),
         solutionTable,
 
@@ -401,24 +401,26 @@ const doc = new Document({
 
         // ===== BLOCK 7: LEVEL OF EFFORT =====
         sectionHeading("7 · Level of Effort"),
-        p("With AI coding tools, code generation is hours not days. The bottleneck is validating outputs against real environments."),
+        p("With AI coding tools, code generation is hours not days. The bottleneck is validating outputs against real environments. Estimates target Julian's ACXD \"Any Company Insurance\" flow."),
         p(""),
-        p([t("Full scope — validation-based estimates (full-time days):", { bold: true })]),
-        p("Terraform voice_eval module: 1–2 days", { indent: { left: 360 } }),
-        p("/sync — flow parser, timing measurement: 4–6 days", { indent: { left: 360 } }),
-        p("/build — collectors, merge, inventory, PII: 6–8 days", { indent: { left: 360 } }),
-        p("/generate — caller agent, transport, orchestrator: 10–15 days (longest phase)", { indent: { left: 360 } }),
-        p("/baseline — CLI reviewer flow: 1–2 days", { indent: { left: 360 } }),
-        p("/run — hybrid model split, scoring prompts: 7–10 days", { indent: { left: 360 } }),
-        p("/report — HTML reports, three views: 3–4 days", { indent: { left: 360 } }),
-        p("Integration and testing: 3–5 days", { indent: { left: 360 } }),
-        p([t("Total: ~35–52 validation days", { bold: true })], { indent: { left: 360 } }),
+        p([t("Full scope — validation-based estimates (validation days):", { bold: true })]),
+        p("Terraform voice_eval module: 1 day", { indent: { left: 360 } }),
+        p("/sync — flow parser, timing measurement, profile: 3–4 days", { indent: { left: 360 } }),
+        p("/build — collectors, merge, inventory, PII gate: 3–4 days", { indent: { left: 360 } }),
+        p("/generate — caller agent, transport, orchestrator: 7–10 days (longest phase)", { indent: { left: 360 } }),
+        p("/baseline — CLI reviewer flow, audio playback: 1 day", { indent: { left: 360 } }),
+        p("/run — hybrid model split, rubric-driven scoring: 5–7 days", { indent: { left: 360 } }),
+        p("/report — HTML reports, three views: 3 days", { indent: { left: 360 } }),
+        p("Integration and testing: 2–3 days", { indent: { left: 360 } }),
+        p([t("Total: ~25–33 validation days", { bold: true })], { indent: { left: 360 } }),
         p(""),
-        p([t("Possible MVP / Phase 2 split:", { bold: true })]),
-        p("MVP (4 skills: /build, /run, /baseline, /report): ~18–24 days → ~3–4 months calendar", { indent: { left: 360 } }),
-        p("Phase 2 (/sync, /generate, Terraform): ~17–28 days → ~3–4 months calendar", { indent: { left: 360 } }),
+        p([t("MVP / Phase 2 split:", { bold: true })]),
+        p("MVP (4 skills: /build, /run, /baseline, /report): ~13–16 validation days → ~2–2.5 months calendar", { indent: { left: 360 } }),
+        p("Phase 2 (/sync, /generate, Terraform module): ~12–17 days → ~2–2.5 months calendar", { indent: { left: 360 } }),
         p(""),
-        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~5–7 months. MVP split: ~3–4 months. Solution review week of Dec 7; build starts January.")]),
+        p([t("Why tighter: ", { bold: true }), t("Julian's ACXD environment available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, rubric-driven scoring (domain knowledge lives in spec.json + calibration, not in code).")]),
+        p(""),
+        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~200–264 hrs vs. 260 hrs available = fits. MVP: ~2–2.5 months. Solution review week of Dec 7; build starts January.")]),
         p(""),
         p([t("Run-cost drivers:", { bold: true })]),
         p("Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)", { indent: { left: 360 } }),
@@ -434,9 +436,9 @@ const doc = new Document({
         // ===== BLOCK 8: KEY METRICS =====
         sectionHeading("8 · Key Metrics"),
         p([t("Baseline collection plan:", { bold: true })]),
-        p([t("Before solution review (Dec 7): ", { bold: true }), t("Julian interview → G-03 (test volume) and G-04 (cycle time).")], { indent: { left: 360 } }),
-        p([t("During build phase: ", { bold: true }), t("Technical spike → G-11 (score consistency). Run the same recordings through the scorer multiple times; measure run-to-run variance.")], { indent: { left: 360 } }),
-        p([t("Post-MVP: ", { bold: true }), t("G-14 (production escapes). Requires production call analytics and a feedback loop.")], { indent: { left: 360 } }),
+        p([t("✅ Confirmed (2026-11-25): ", { bold: true }), t("Julian interview → G-03 (up to 100 manual calls/change) and G-04 (hours to days per cycle). These anchor the two primary metrics.")], { indent: { left: 360 } }),
+        p([t("✅ Confirmed (2026-11-25): ", { bold: true }), t("Julian interview → G-14 (voice issues regularly escape to real calls). Qualitative baseline established; formal false-negative rate deferred to post-MVP.")], { indent: { left: 360 } }),
+        p([t("During build phase: ", { bold: true }), t("Tuning target during /run development → G-11 (score consistency). Define minimum acceptable bar early (e.g., 90%+ same verdict on repeated runs), then iterate empirically.")], { indent: { left: 360 } }),
         p(""),
         metricsTable,
 
@@ -453,7 +455,7 @@ const doc = new Document({
         sectionHeading("Coherence Check"),
         p([t("[x]", { bold: true, color: BLUE }), t(" Features <-> problems — Each problem in block 1 maps to a specific capability in block 4")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" UVP <-> early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience")]),
-        p([t("[ ]", { bold: true, color: "CC6600" }), t(" Effort <-> capacity — Full scope: ~35–52 validation days at 10 hrs/week = ~5–7 months. MVP split (4 skills first): ~3–4 months. /generate is ~1/3 of total effort. Pending product validation on scope.")]),
+        p([t("[x]", { bold: true, color: BLUE }), t(" Effort <-> capacity — Full scope: ~25–33 validation days at 10 hrs/week = ~3.5–4.5 months. Fits within capacity (200–264 hrs vs. 260 hrs). MVP: ~13–16 days (~2–2.5 months). Phase 2: ~12–17 days.")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" Metrics <-> UVP — \"10x volume\" and \"score consistency\" directly validate the UVP claims")]),
 
         // ===== RISKIEST ASSUMPTION =====
@@ -484,35 +486,29 @@ const doc = new Document({
 
         // ===== APPENDIX: OPEN GAPS =====
         sectionHeading("Appendix: Open Gaps"),
-        p("4 open gaps remaining. 0 blocking solution review.", { color: GRAY }),
-        p(""),
-
-        subHeading("G-03 — Manual testing volume baseline"),
-        p("What does manual voice agent testing volume look like today — how many test calls per agent change?"),
-        p([t("Priority: ", { bold: true }), t("Before solution review")]),
-        p([t("Who: ", { bold: true }), t("Julian Garrido Rodriguez")]),
-        p([t("Method: ", { bold: true }), t("SME interview")]),
-        p(""),
-
-        subHeading("G-04 — Manual cycle time baseline"),
-        p("How long does it take to manually test a voice agent change end-to-end (call + log analysis + fix cycle)?"),
-        p([t("Priority: ", { bold: true }), t("Before solution review")]),
-        p([t("Who: ", { bold: true }), t("Julian Garrido Rodriguez")]),
-        p([t("Method: ", { bold: true }), t("SME interview")]),
+        p("2 open gaps remaining. 1 before solution review (G-10).", { color: GRAY }),
         p(""),
 
         subHeading("G-10 — Early adopters"),
         p("Who are the early adopters — Julian's team, a specific Slalom engagement, or a customer team?"),
-        p([t("Priority: ", { bold: true }), t("Before build")]),
+        p([t("Priority: ", { bold: true }), t("⚠️ Before solution review")]),
         p([t("Who: ", { bold: true }), t("Jamie, Jake, Julian")]),
-        p([t("Method: ", { bold: true }), t("SME interview")]),
+        p([t("Method: ", { bold: true }), t("Stakeholder alignment")]),
+        p([t("Status: ", { bold: true }), t("Julian's ACXD lab projects available as internal target; Jamie/Jake to confirm external early adopter.")]),
         p(""),
 
-        subHeading("G-11 — Score consistency tolerance"),
-        p("What level of evaluator reproducibility is acceptable? Same conversation, same agent, same prompt, same model, same config — the output should be nearly identical each run. What's the tolerance for run-to-run variance?"),
-        p([t("Priority: ", { bold: true }), t("Before build")]),
-        p([t("Who: ", { bold: true }), t("Pod + Julian")]),
-        p([t("Method: ", { bold: true }), t("Technical spike (run same recording N times, measure score variance)")]),
+        subHeading("G-16 — Transport spike"),
+        p("Which telephony transport should the voice caller use? Original options (Chime PSTN, WebRTC) now joined by a third: Connect Testing & Simulation APIs. Chime SDK SIP Media Application closed to new customers Oct 2026 — check account access."),
+        p([t("Priority: ", { bold: true }), t("Before /generate build (Phase 2)")]),
+        p([t("Owner: ", { bold: true }), t("Adrian")]),
+        p([t("Method: ", { bold: true }), t("Technical spike: compare (A) Chime PSTN if available, (B) WebRTC, (C) Connect Testing & Simulation APIs")]),
+        p(""),
+
+        subHeading("Recently closed"),
+        p([t("✅ G-03 (Manual testing volume baseline): ", { bold: true, color: BLUE }), t("Answered — up to 100 manual calls per change (Julian interview 2026-11-25)", { color: GRAY })]),
+        p([t("✅ G-04 (Manual cycle time baseline): ", { bold: true, color: BLUE }), t("Answered — hours (simple) to days (complex) per change (Julian interview 2026-11-25)", { color: GRAY })]),
+        p([t("✅ G-09 (ACXD collector compatibility): ", { bold: true, color: BLUE }), t("Answered — ACXD artifacts use standard Connect structure; no special collectors needed (Dec 2026)", { color: GRAY })]),
+        p([t("✅ G-18 (Developer portal in MVP): ", { bold: true, color: BLUE }), t("Closed — skills-only for MVP, Julian validated (Dec 2026)", { color: GRAY })]),
       ],
     },
   ],
