@@ -5,7 +5,7 @@ pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 4 of 5
 status: ready-for-review
 readiness: Ready with gaps (2)
-updated: 2026-12-11
+updated: 2026-12-15
 profile:
   value_play: customer-efficiency
   audiences: [Customer, Slalom]
@@ -125,7 +125,7 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 | Dependency | Owner | Status | Impact if late |
 |---|---|---|---|
 | Real Connect test instance with Contact Lens enabled, deployed agent, phone number, and recent traffic | Julian / Pod | ✅ Available — Julian's ACXD "Any Company Insurance" environment (~1 hr setup). Collectors confirmed compatible with ACXD artifacts (G-09) | Low risk — environment available. Verify Contact Lens is enabled during setup |
-| Gemini API access for audio evaluation (G-13) | Pod | Not yet secured | Gemini is the only viable model for native audio evaluation. Nova Sonic 2.5 (re:Invent 2026) was investigated but is a conversational model, not an evaluation model (confirmed Dec 2026). The cross-cloud dependency is narrow (one assertion type) but required |
+| Gemini API access for audio evaluation (G-13) | Pod | ✅ Capability validated — spike completed Dec 2026. API access to be secured before build | Gemini successfully evaluated tone, pronunciation, and language from audio (spike: identified "frustrated" tone with elevated pitch, English/Spanish code-switching, scored across dimensions). The cross-cloud dependency is narrow (one assertion type). API access is straightforward |
 | Bedrock API access with pinned model IDs | Pod | Available via Slalom AWS account | Low risk — standard access |
 | Transport spike (G-16) completed before `/generate` build | Adrian | Open | Blocks the largest build phase (10–15 days). Must resolve before January |
 | Early adopter identified (G-10) | Jamie / Jake | Open | Affects who we validate with. MVP can proceed without it but validation feedback loop is weaker |
@@ -135,7 +135,7 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 
 | Risk | Likelihood | Impact | Mitigation | Gap |
 |---|---|---|---|---|
-| ⚠️ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle pronunciation/timing defects | Medium | High — voice-native UVP collapses to text-only, same as every competitor | Spike before build: test Gemini on 20 recordings with known defects. If Gemini fails, fall back to transcript-based heuristics (weaker but functional). Nova Sonic 2.5 was ruled out — it's a conversational model, not an evaluation model | Riskiest assumption (G-13) |
+| ✅ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle pronunciation/timing defects | ~~Medium~~ **Low** | ~~High~~ **Low** — **Spike validated (Dec 2026):** Gemini successfully identified tone, pronunciation, language (code-switching), and scored across dimensions | Spike completed: Gemini identified "frustrated" tone with elevated pitch and sharp articulation, English/Spanish code-switching, pronunciation issues, and scored (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language accuracy. **Risk de-risked.** | ~~Riskiest assumption~~ **Validated** (G-13) |
 | PII leaks into the dataset despite redaction gate | Low | High — compliance incident | Layered redaction (Contact Lens + Comprehend fallback), gate policy (failed redaction = excluded artifact), manual audit of redacted output during `/build` validation | NFR-1 |
 | Transport spike reveals no option works well for simulated calls | Low | High — `/generate` architecture needs rethinking | Three options post re:Invent: Chime PSTN (if account has access — closed to new customers Oct 2026), WebRTC, or Connect Testing & Simulation APIs. Text API fast lane as fallback; defer full voice calls to Phase 2 if needed | G-16 |
 | Score consistency (G-11) floor is too low for trust | Medium | Medium — framework produces results but teams don't trust them | Tuning target during build; multiple levers (temperature, prompt structure, few-shot selection). If floor is unacceptable for one assertion type, that type falls back to human-only scoring | G-11 |

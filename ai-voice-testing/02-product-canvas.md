@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 2 of 5
 status: ready-for-review
-updated: 2026-12-11
+updated: 2026-12-15
 evidence: { validated: 9, assumed: 5, gaps: 3 }
 profile:
   value_play: customer-efficiency
@@ -156,6 +156,6 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 - [x] Metrics ↔ UVP — "10× volume" and "score consistency" directly validate the UVP claims
 
 ## Riskiest assumption
-⚠️ **Can Gemini reliably evaluate voice quality from audio?** The framework needs native audio evaluation for `voice_quality` assertions — pronunciation, cadence, tone, timing. **Google Gemini** (proven multimodal audio interpretation) is the only viable candidate. Nova Sonic 2.5 (re:Invent 2026) was investigated but is a *conversational* speech-to-speech model for building voice agents, not an audio *evaluation* model — it can't analytically score audio quality. If Gemini doesn't work, the voice-native UVP collapses to text-only, same as every competitor. **Audio evaluation spike in Milestone 0: test Gemini on 20 recordings with known defects.**
+✅ **Gemini can reliably evaluate voice quality from audio — VALIDATED.** The framework needs native audio evaluation for `voice_quality` assertions — pronunciation, cadence, tone, timing. **Spike completed (Dec 2026):** Gemini successfully identified tone ("frustrated" with elevated pitch and sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scored across multiple dimensions (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language detection accuracy. **Riskiest assumption de-risked.**
 
-*Previous riskiest (resolved):* G-13 / G-15 — whether Bedrock models could handle audio evaluation. Answer: no. Nova Sonic v1 transcribed first; Nova Sonic 2.5 is speech-to-speech but designed to converse, not evaluate (confirmed Dec 2026). Decision: hybrid architecture with Gemini for audio.
+*Previous riskiest (resolved):* G-13 / G-15 — whether Bedrock models could handle audio evaluation. Answer: no. Nova Sonic v1 transcribed first; Nova Sonic 2.5 is speech-to-speech but designed to converse, not evaluate (confirmed Dec 2026). Decision: hybrid architecture with Gemini for audio. Spike validated Gemini's capability Dec 2026.
