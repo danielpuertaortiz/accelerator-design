@@ -700,7 +700,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { color: SAGE, width: 2 }
 });
 
-slide.addText("Full scope (25 to 33 validation days) fits within capacity", {
+slide.addText("Full scope (26 to 34 validation days) fits within capacity", {
   x: 1.3, y: 2.0, w: 6.7, h: 0.3,
   fontSize: 18, bold: true, color: NAVY, fontFace: "Calibri"
 });

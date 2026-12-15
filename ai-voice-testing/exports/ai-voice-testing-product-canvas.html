@@ -38,7 +38,7 @@
 <main class="wrap">
   <header>
     <div><div class="eyebrow">Product canvas · Step 2 of 5</div><h1>AI Voice Testing</h1></div>
-    <div class="meta"><div><b>Pod:</b> Daniel Puerta, Adrian Gutierrez Rodriguez</div><div><b>Updated:</b> 2026-11-23 · <b>Status:</b> Ready for PRD</div></div>
+    <div class="meta"><div><b>Pod:</b> Daniel Puerta, Adrian Gutierrez Rodriguez</div><div><b>Updated:</b> 2026-12-15 · <b>Status:</b> Ready for PRD</div></div>
   </header>
   <div class="uvp-bar">Automated voice agent testing that <span>hears what chat tests can't</span> — catch pronunciation, timing, and conversational defects at 10× the volume before customers do.</div>
   <section class="grid">
@@ -128,10 +128,11 @@
     <!-- LEVEL OF EFFORT (wide, col 1-5) -->
     <article class="b wide">
       <h3>Level of effort</h3>
-      <p><strong>MVP: ~9–13 weeks</strong> (with AI coding tools) · 2 builders × ~5 hrs/week = <strong>5–7 months</strong></p>
+      <p><strong>MVP: ~14–17 validation days</strong> (with AI coding tools) · 2 builders × ~5 hrs/week = <strong>2–3 months calendar</strong></p>
       <ul>
-        <li>Scenario generator: 1.5–2 wk · Eval runner: 2–3 wk · Voice scorer: 2–3 wk · Scorecard: 1–1.5 wk · Eval UI: 1–1.5 wk · Integration: 1–2 wk</li>
-        <li><strong>Run costs:</strong> Gemini API (audio eval), Bedrock API (text assertions), S3 storage, DynamoDB</li>
+        <li>/build: 3–4 days · /run: 6–8 days · /baseline: 1 day · /report: 3 days · Integration: 1–2 days</li>
+        <li><strong>Full scope:</strong> ~26–34 validation days (~208–272 hrs vs. 260 hrs available = fits)</li>
+        <li><strong>Run costs:</strong> Gemini API (audio eval ~$3 per 100 cases), Bedrock API (text assertions), voice caller calls (largest variable cost)</li>
         <li><strong>Support:</strong> Pod (Daniel + Adrian) through MVP; handoff plan TBD</li>
       </ul>
     </article>
@@ -152,14 +153,14 @@
   <footer>
     <div class="card">
       <h4>Riskiest assumption &amp; top open gaps</h4>
-      <p><strong>⚠️ Can Google Gemini reliably evaluate voice quality from audio?</strong> The hybrid architecture commits to Gemini for audio — but we haven't validated that its scores on pronunciation, cadence, tone, and timing are consistent and meaningful. Must spike before build (Jan).</p>
+      <p><strong>✅ Can Google Gemini reliably evaluate voice quality from audio?</strong> VALIDATED — Spike confirmed Gemini successfully identifies tone (frustrated with elevated pitch/sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scores across multiple dimensions. Prompt iteration required to tune consistency.</p>
       <p style="margin-top:8px;font-size:12px;color:var(--dg)"><strong>Open gaps:</strong> G-03 (manual test volume baseline) · G-04 (manual cycle time baseline) · G-10 (early adopters) · G-11 (run-to-run consistency tolerance)</p>
     </div>
     <div class="card">
       <h4>Evidence</h4>
       <div class="counts">
-        <div><b>7</b>Validated</div>
-        <div><b>5</b>Assumed</div>
+        <div><b>8</b>Validated</div>
+        <div><b>4</b>Assumed</div>
         <div><b>4</b>Open gaps</div>
       </div>
     </div>
