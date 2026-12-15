@@ -101,18 +101,18 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 | `/build` — collectors, merge, inventory, snapshot, PII gate | 3–4 | PII redaction gate logic (provider does detection) |
 | `/generate` — caller agent, transport, orchestrator | 7–10 | Transport stability (longest phase, flow-agnostic) |
 | `/baseline` — CLI reviewer flow, audio playback | 1 | Low — simple UI over existing data |
-| `/run` — hybrid model split, rubric-driven scoring | 5–7 | Scoring prompt consistency (prompt iteration) |
+| `/run` — hybrid model split, rubric-driven scoring | 6–8 | Scoring prompt consistency (Gemini spike required multiple prompt iterations) |
 | `/report` — HTML reports, three views | 3 | Comparison logic edge cases |
 | Integration and testing | 2–3 | End-to-end flow |
-| **Total** | **~25–33 days** | |
+| **Total** | **~26–34 days** | |
 
 **MVP / Phase 2 split:**
-- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~13–16 validation days → ~2–2.5 months calendar
+- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~14–17 validation days → ~2–3 months calendar
 - **Phase 2 (`/sync`, `/generate`, Terraform module):** ~12–17 validation days → ~2–2.5 months calendar
 
 **Why estimates are tighter:** Julian's ACXD "Any Company Insurance" environment is available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, and the scoring engine is rubric-driven — domain knowledge lives in spec.json and calibration data, not in framework code. Build general, validate narrow.
 
-**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~3.5–4.5 months calendar. MVP: ~2–2.5 months. Full scope now fits within capacity (200–264 hrs vs. 260 hrs available). Solution review week of Dec 7; build starts January.
+**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~3.5–4.5 months calendar. MVP: ~2–3 months. Full scope now fits within capacity (208–272 hrs vs. 260 hrs available). Solution review week of Dec 7; build starts January.
 
 **Run-cost drivers:**
 - Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)

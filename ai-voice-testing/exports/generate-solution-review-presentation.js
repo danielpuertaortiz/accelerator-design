@@ -498,7 +498,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { type: "none" }
 });
 
-slide.addText("13 to 16", {
+slide.addText("14 to 17", {
   x: 0.7, y: 1.85, w: 2.3, h: 0.4,
   fontSize: 36, bold: true, color: BLUE, align: "center",
   fontFace: "Calibri"
@@ -534,7 +534,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { type: "none" }
 });
 
-slide.addText("40 to 49%", {
+slide.addText("43 to 52%", {
   x: 5.9, y: 1.85, w: 2.3, h: 0.4,
   fontSize: 36, bold: true, color: BLUE, align: "center",
   fontFace: "Calibri"
@@ -661,7 +661,7 @@ phase2Items.forEach((item) => {
   yPos += 0.4;
 });
 
-slide.addText("Full scope: 25 to 33 days total → fits within capacity (200 to 264 hrs vs 260 hrs available)", {
+slide.addText("Full scope: 26 to 34 days total → fits within capacity (208 to 272 hrs vs 260 hrs available)", {
   x: 0.5, y: 4.6, w: 7.5, h: 0.3,
   fontSize: 14, color: CHARCOAL, fontFace: "Calibri", italic: true
 });
@@ -705,7 +705,7 @@ slide.addText("Full scope (25 to 33 validation days) fits within capacity", {
   fontSize: 18, bold: true, color: NAVY, fontFace: "Calibri"
 });
 
-slide.addText("200 to 264 hours estimated vs. 260 hours available", {
+slide.addText("208 to 272 hours estimated vs. 260 hours available", {
   x: 1.3, y: 2.4, w: 6.7, h: 0.3,
   fontSize: 16, color: CHARCOAL, fontFace: "Calibri"
 });

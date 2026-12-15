@@ -140,7 +140,7 @@ const summaryTable = new Table({
     }),
     new TableRow({
       children: [
-        cell("~25–33 validation days; MVP: 13–16 days (~2–2.5 mo); Phase 2: 12–17 days", { width: COL_W }),
+        cell("~26–34 validation days; MVP: 14–17 days (~2–3 mo); Phase 2: 12–17 days", { width: COL_W }),
         cell("10x test volume, 80% cycle reduction, ≥0.90 consistency", { width: COL_W }),
         cell("Voice-native eval, end-to-end orchestration, platform-extensible", { width: COL_W }),
       ],
@@ -409,10 +409,10 @@ const doc = new Document({
         p("/build — collectors, merge, inventory, PII gate: 3–4 days", { indent: { left: 360 } }),
         p("/generate — caller agent, transport, orchestrator: 7–10 days (longest phase)", { indent: { left: 360 } }),
         p("/baseline — CLI reviewer flow, audio playback: 1 day", { indent: { left: 360 } }),
-        p("/run — hybrid model split, rubric-driven scoring: 5–7 days", { indent: { left: 360 } }),
+        p("/run — hybrid model split, rubric-driven scoring: 6–8 days", { indent: { left: 360 } }),
         p("/report — HTML reports, three views: 3 days", { indent: { left: 360 } }),
         p("Integration and testing: 2–3 days", { indent: { left: 360 } }),
-        p([t("Total: ~25–33 validation days", { bold: true })], { indent: { left: 360 } }),
+        p([t("Total: ~26–34 validation days", { bold: true })], { indent: { left: 360 } }),
         p(""),
         p([t("MVP / Phase 2 split:", { bold: true })]),
         p("MVP (4 skills: /build, /run, /baseline, /report): ~13–16 validation days → ~2–2.5 months calendar", { indent: { left: 360 } }),
@@ -420,7 +420,7 @@ const doc = new Document({
         p(""),
         p([t("Why tighter: ", { bold: true }), t("Julian's ACXD environment available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, rubric-driven scoring (domain knowledge lives in spec.json + calibration, not in code).")]),
         p(""),
-        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~200–264 hrs vs. 260 hrs available = fits. MVP: ~2–2.5 months. Solution review week of Dec 7; build starts January.")]),
+        p([t("Capacity: ", { bold: true }), t("~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~208–272 hrs vs. 260 hrs available = fits. MVP: ~2–2.5 months. Solution review week of Dec 7; build starts January.")]),
         p(""),
         p([t("Run-cost drivers:", { bold: true })]),
         p("Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)", { indent: { left: 360 } }),
@@ -455,7 +455,7 @@ const doc = new Document({
         sectionHeading("Coherence Check"),
         p([t("[x]", { bold: true, color: BLUE }), t(" Features <-> problems — Each problem in block 1 maps to a specific capability in block 4")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" UVP <-> early adopters — UVP speaks to dev leads building Connect agents; early adopters are exactly that audience")]),
-        p([t("[x]", { bold: true, color: BLUE }), t(" Effort <-> capacity — Full scope: ~25–33 validation days at 10 hrs/week = ~3.5–4.5 months. Fits within capacity (200–264 hrs vs. 260 hrs). MVP: ~13–16 days (~2–2.5 months). Phase 2: ~12–17 days.")]),
+        p([t("[x]", { bold: true, color: BLUE }), t(" Effort <-> capacity — Full scope: ~25–33 validation days at 10 hrs/week = ~3.5–4.5 months. Fits within capacity (208–272 hrs vs. 260 hrs). MVP: ~13–16 days (~2–2.5 months). Phase 2: ~12–17 days.")]),
         p([t("[x]", { bold: true, color: BLUE }), t(" Metrics <-> UVP — \"10x volume\" and \"score consistency\" directly validate the UVP claims")]),
 
         // ===== RISKIEST ASSUMPTION =====

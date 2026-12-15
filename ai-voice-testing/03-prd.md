@@ -147,8 +147,8 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 **Capacity:** 2 builders × 5 hrs/wk × 26 wks (Jan–June) = **260 hrs**
 
 **Must-have estimate (from build estimates, targeted at Julian's ACXD flow):**
-- Full scope: ~25–33 validation days × 8 hrs = ~200–264 hrs — fits capacity
-- MVP (4 skills): ~13–16 validation days × 8 hrs = ~104–128 hrs (~40–49% of capacity)
+- Full scope: ~26–34 validation days × 8 hrs = ~208–272 hrs — fits capacity  
+- MVP (4 skills): ~14–17 validation days × 8 hrs = ~112–136 hrs (~43–52% of capacity)
 - Full scope now fits within capacity. Significant buffer for unexpected issues.
 
 **In MVP** (4 skills — score existing recordings, validated against Julian's "Any Company Insurance" ACXD flow):
@@ -156,10 +156,10 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 |---|---|---|
 | FR-1, FR-2, FR-3 | `/build` — collectors, merge, PII redaction gate, snapshot, partitioning | 3–4 |
 | FR-4 | `/baseline` — human reviewer scoring flow | 1 |
-| FR-5, FR-6, NFR-3 | `/run` — hybrid scoring, calibration, consistency tuning (G-11) | 5–7 |
+| FR-5, FR-6, NFR-3 | `/run` — hybrid scoring, calibration, consistency tuning (spike required prompt iteration) | 6–8 |
 | FR-7 | `/report` — HTML reports, three views | 3 |
 | | Integration | 1 |
-| | **MVP total** | **~13–16 days → ~104–128 hrs** |
+| | **MVP total** | **~14–17 days → ~112–136 hrs** |
 
 **Later (Phase 2)** — generate and score new calls:
 | What | Validation days | Why later |

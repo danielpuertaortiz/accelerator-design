@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 4 of 5
 status: draft
-updated: 2026-12-11
+updated: 2026-12-15
 depends-on: [03-architecture]
 ---
 
@@ -21,10 +21,10 @@ Effort estimates reframed around validation time (not coding time), assuming AI 
 | `/build` | 3–4 | PII redaction gate logic |
 | `/generate` | 7–10 | Transport stability, caller realism |
 | `/baseline` | 1 | Defect taxonomy fit |
-| `/run` | 5–7 | Scoring prompt consistency (G-11 tuning) |
+| `/run` | 6–8 | Scoring prompt consistency (Gemini spike required multiple prompt iterations) |
 | `/report` | 3 | Rubric drift between runs |
 | Integration | 2–3 | Contract mismatches between phases |
-| **Total** | **~25–33 days** | |
+| **Total** | **~26–34 days** | |
 
 ### Calendar time at 10 hrs/week
 
@@ -203,7 +203,7 @@ Defect taxonomy doesn't match what reviewers actually see — may need to extend
 
 ---
 
-## Phase: Eval Runner (`/run`) — 5–7 validation days
+## Phase: Eval Runner (`/run`) — 6–8 validation days
 
 The scoring engine. Takes test cases, loads calibration examples from `/baseline`, and scores each case through the right model — Gemini for audio, Bedrock for text. The engine is rubric-driven and calibration-driven — scoring prompts are composed at runtime from spec.json criteria and human baseline few-shot examples. No framework changes needed for new flows; a new flow means new spec.json + new calibration data.
 
@@ -216,11 +216,11 @@ The scoring engine. Takes test cases, loads calibration examples from `/baseline
 | **Resource handling + cost control** | ~1 day | Transcripts chunked, traces summarized, audio segmented — all within model limits. Token budget enforcement. Known transcript/recording sizes from one flow simplify planning |
 | **Run record + reproducibility** | ~0.5 day | Same inputs + same config = same scores (within tolerance). Immutable record captures spec hash, git commit, model IDs, rubric version |
 
-### Why the range is 5–7 days
+### Why the range is 6–8 days
 
-**5 days** if scoring prompt composition produces consistent scores and Gemini handles insurance recordings well.
+**6 days** if scoring prompt composition produces consistent scores quickly and Gemini handles insurance recordings well.
 
-**7 days** if Gemini is inconsistent on pronunciation/timing for the insurance flow's number readback scenarios, or calibration examples need multiple iterations to anchor the scorer.
+**8 days** if Gemini requires multiple prompt iterations to stabilize (as the Dec 2026 spike showed), or calibration examples need refinement to anchor the scorer. Buffer added based on spike experience where tone/pronunciation detection required prompt tuning.
 
 ### Key risks
 
