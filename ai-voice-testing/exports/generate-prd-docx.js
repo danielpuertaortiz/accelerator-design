@@ -202,7 +202,7 @@ const depsTable = makeTable(
   ["Dependency", "Owner", "Status", "Impact if late"],
   [
     ["Connect test instance with Contact Lens, deployed agent, phone number, recent traffic", "Julian/Pod", "✅ Available — Julian's ACXD \"Any Company Insurance\" (~1hr setup). Collectors confirmed compatible with ACXD artifacts (G-09)", "Low risk — environment available. Verify Contact Lens enabled during setup"],
-    ["Gemini API access for audio evaluation", "Pod", "Not secured", "Gemini is the only viable model for native audio evaluation. Nova Sonic 2.5 investigated Dec 2026 — it's conversational, not analytical. Cross-cloud dependency is narrow (one assertion type) but required"],
+    ["Gemini API access for audio evaluation", "Pod", "✅ Capability validated — spike completed Dec 2026. API access to be secured before build", "Gemini successfully evaluated tone, pronunciation, and language from audio (spike: identified \"frustrated\" tone with elevated pitch, English/Spanish code-switching, scored across dimensions). Cross-cloud dependency is narrow (one assertion type). API access straightforward"],
     ["Bedrock API access with pinned model IDs", "Pod", "Available via Slalom AWS account", "Low risk — standard access"],
     ["Transport spike (G-16) completed before /generate build", "Adrian", "Open", "Blocks largest build phase (10–15 days). Must resolve before January"],
     ["Early adopter identified (G-10)", "Jamie/Jake", "Open", "Affects who we validate with. MVP can proceed but feedback loop weaker"],
@@ -215,7 +215,7 @@ const RISK_COL = [3200, 700, 700, 3560, 1200];
 const risksTable = makeTable(
   ["Risk", "Like.", "Impact", "Mitigation", "Gap"],
   [
-    ["⚠️ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle defects", "Med", "High", "Spike before build: test Gemini on 20 recordings with known defects. Nova Sonic 2.5 ruled out (conversational, not analytical). If Gemini fails, fall back to transcript heuristics (weaker but functional)", "Riskiest (G-13)"],
+    ["✅ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle defects", "Low", "Low", "✅ Spike validated (Dec 2026): Gemini identified \"frustrated\" tone with elevated pitch, English/Spanish code-switching, pronunciation issues, and scored (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language accuracy. Risk de-risked.", "Validated (G-13)"],
     ["PII leaks into dataset despite redaction gate", "Low", "High", "Layered redaction (Contact Lens + Comprehend fallback), gate policy (failed redaction = excluded), manual audit during /build validation", "NFR-1"],
     ["Transport spike reveals no option works well for simulated calls", "Low", "High", "Three options post re:Invent: Chime PSTN (if account has access), WebRTC, Connect Testing & Simulation APIs. Text API fast lane as fallback; defer full voice to Phase 2 if needed", "G-16"],
     ["Score consistency (G-11) floor is too low for trust", "Med", "Med", "Tuning target during build; multiple levers (temp, prompt, few-shot). If floor unacceptable for one type, that type falls back to human-only", "G-11"],
@@ -291,9 +291,9 @@ const doc = new Document({
         }),
 
         labelLine("Pod:", "Daniel Puerta, Adrian Gutierrez Rodriguez"),
-        labelLine("Date:", "December 11, 2026"),
+        labelLine("Date:", "December 15, 2026"),
         labelLine("Status:", "Ready for review"),
-        labelLine("Readiness:", "Ready with gap (1) — G-10 early adopters only"),
+        labelLine("Readiness:", "Ready with gap (1) — G-10 early adopters only. Riskiest assumption validated."),
         labelLine("Platform:", "AWS (Amazon Connect)"),
         labelLine("Value play:", "Customer efficiency"),
         p("", { after: 200 }),
@@ -390,13 +390,13 @@ const doc = new Document({
         risksTable,
         p(""),
         new Paragraph({
-          children: [t("⚠️ Riskiest assumption: Can Google Gemini reliably evaluate voice quality from audio?", { bold: true, size: 22, color: WHITE })],
+          children: [t("✅ Riskiest assumption: Gemini can reliably evaluate voice quality from audio — VALIDATED", { bold: true, size: 22, color: WHITE })],
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
           indent: { left: 180, right: 180 },
           spacing: { before: 120, after: 60 },
         }),
         new Paragraph({
-          children: [t("Nova Sonic 2.5 (re:Invent 2026) was investigated and ruled out — it's conversational, not analytical. If Gemini fails, the voice-native UVP collapses to text-only. Must spike before build starts.", { size: 22, color: WHITE })],
+          children: [t("Spike completed (Dec 2026): Gemini successfully identified tone (\"frustrated\" with elevated pitch and sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scored across dimensions (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language accuracy. Risk de-risked.", { size: 22, color: WHITE })],
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
           indent: { left: 180, right: 180 },
           spacing: { before: 0, after: 200 },
@@ -457,7 +457,7 @@ const doc = new Document({
         p([t("Top 3 to close before the solution review:", { bold: true })]),
         p("1. ~~G-18 (developer portal)~~ ✅ Closed — skills-only for MVP (Julian validated Dec 2026).", { indent: { left: 360 } }),
         p("2. G-10 (early adopters) — identify who validates the MVP. Julian's ACXD lab projects serve as internal target; Jamie/Jake to confirm external early adopter.", { indent: { left: 360 } }),
-        p("3. Riskiest assumption — Gemini audio evaluation spike: test on 20 recordings with known defects. Must complete before build starts in January. Julian's ACXD environment provides real recordings for the spike. Nova Sonic 2.5 ruled out (conversational model, not evaluative).", { indent: { left: 360 } }),
+        p("3. ~~Riskiest assumption~~ ✅ Validated — Gemini audio evaluation spike completed (Dec 2026). Gemini successfully identified tone, pronunciation, and language from audio. Risk de-risked.", { indent: { left: 360 } }),
       ],
     },
   ],

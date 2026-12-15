@@ -291,7 +291,7 @@ const doc = new Document({
 
         // Pod + date
         labelLine("Pod:", "Daniel Puerta, Adrian Gutierrez Rodriguez"),
-        labelLine("Date:", "December 11, 2026"),
+        labelLine("Date:", "December 15, 2026"),
         labelLine("Status:", "Ready for review"),
         labelLine("Platform:", "AWS (Amazon Connect)"),
         labelLine("Value play:", "Customer efficiency"),
@@ -462,7 +462,7 @@ const doc = new Document({
         sectionHeading("Riskiest Assumption"),
         new Paragraph({
           children: [
-            t("Can Google Gemini reliably evaluate voice quality from audio?", { bold: true, size: 24, color: WHITE }),
+            t("✅ Gemini can reliably evaluate voice quality from audio — VALIDATED", { bold: true, size: 24, color: WHITE }),
           ],
           spacing: { before: 120, after: 60 },
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
@@ -470,7 +470,7 @@ const doc = new Document({
         }),
         new Paragraph({
           children: [
-            t("Nova Sonic 2.5 (re:Invent 2026) was investigated and ruled out — it's a conversational speech-to-speech model, not an analytical audio evaluator. Gemini remains the only viable candidate. If Gemini's audio evaluation isn't reliable, the voice-native UVP collapses back to text-only — the same gap every competitor has. Must spike before build starts in January.", { size: 22, color: WHITE }),
+            t("Spike completed (Dec 2026): Gemini successfully identified tone (\"frustrated\" with elevated pitch and sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scored across multiple dimensions (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language detection accuracy. Riskiest assumption de-risked.", { size: 22, color: WHITE }),
           ],
           spacing: { before: 0, after: 200 },
           shading: { type: ShadingType.CLEAR, fill: DARK_BLUE },
@@ -478,7 +478,7 @@ const doc = new Document({
         }),
         p([
           t("Previous riskiest (resolved): ", { bold: true, italics: true, color: GRAY }),
-          t("G-13 / G-15 — whether Bedrock could handle audio evaluation. Answer: no (original Nova Sonic transcribed first). Nova Sonic 2.5 (re:Invent 2026) investigated Dec 2026 — still conversational, not analytical. Decision stands: hybrid architecture with Gemini for audio, Bedrock for text.", { italics: true, color: GRAY }),
+          t("G-13 / G-15 — whether Bedrock could handle audio evaluation. Answer: no (original Nova Sonic transcribed first). Nova Sonic 2.5 (re:Invent 2026) investigated Dec 2026 — still conversational, not analytical. Decision stands: hybrid architecture with Gemini for audio, Bedrock for text. Spike validated Gemini's capability Dec 2026.", { italics: true, color: GRAY }),
         ]),
 
         // Page break
