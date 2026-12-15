@@ -10,6 +10,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "docx": "^9.16.2"
+    "docx": "^9.16.2",
+    "pptxgenjs": "^4.0.1"
   }
 }
