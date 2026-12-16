@@ -33,7 +33,7 @@ const CORAL = "F96167";
 const pres = new pptxgen();
 pres.author = "Daniel Puerta, Adrian Gutierrez Rodriguez";
 pres.company = "Slalom";
-pres.subject = "AI Voice Testing - Solution Review";
+pres.subject = "AI Voice Testing: Solution Review";
 pres.title = "AI Voice Testing Solution Review";
 pres.layout = "LAYOUT_16x9";
 
@@ -97,7 +97,7 @@ slide.addShape(pres.ShapeType.rect, {
 slide.addText([
   { text: "Julian's team makes ", options: { fontSize: 18, color: CHARCOAL } },
   { text: "up to 100 manual calls per change", options: { fontSize: 18, bold: true, color: NAVY } },
-  { text: " — taking ", options: { fontSize: 18, color: CHARCOAL } },
+  { text: " :  taking ", options: { fontSize: 18, color: CHARCOAL } },
   { text: "hours to days", options: { fontSize: 18, bold: true, color: NAVY } },
   { text: " per cycle.", options: { fontSize: 18, color: CHARCOAL } }
 ], {
@@ -111,9 +111,9 @@ slide.addText("Every voice response must be heard by a human to evaluate:", {
 });
 
 const problems = [
-  "Pronunciation — \"8880\" reads correctly but sounds wrong",
-  "Timing — long pauses, interruptions, cadence issues",
-  "Conversational quality — empathy, tone, persona"
+  "Pronunciation :  \"8880\" reads correctly but sounds wrong",
+  "Timing :  long pauses, interruptions, cadence issues",
+  "Conversational quality :  empathy, tone, persona"
 ];
 
 let yPos = 2.7;
@@ -130,13 +130,18 @@ problems.forEach((problem, i) => {
 });
 
 slide.addText("The result:", {
-  x: 0.5, y: 4.3, w: 7.5, h: 0.3,
+  x: 0.5, y: 4.0, w: 7.5, h: 0.3,
   fontSize: 16, bold: true, color: NAVY, fontFace: "Calibri"
 });
 
 slide.addText("Test volume capped at a handful of calls. Edge cases go untested.\nVoice defects regularly escape to production.", {
-  x: 0.5, y: 4.6, w: 7.5, h: 0.5,
+  x: 0.5, y: 4.3, w: 7.5, h: 0.5,
   fontSize: 16, color: CHARCOAL, fontFace: "Calibri", italic: true
+});
+
+slide.addText("This framework addresses AI voice testing in general :  MVP focused on Amazon Connect and ACXD flows specifically.", {
+  x: 0.5, y: 4.9, w: 7.5, h: 0.3,
+  fontSize: 13, color: BLUE, fontFace: "Calibri", italic: true
 });
 
 slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
@@ -161,7 +166,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { type: "none" }
 });
 
-slide.addText("The market is shifting — fast.", {
+slide.addText("The market is shifting :  fast.", {
   x: 0.5, y: 1.5, w: 7.5, h: 0.4,
   fontSize: 20, bold: true, color: NAVY, fontFace: "Calibri"
 });
@@ -235,7 +240,7 @@ slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
   fontFace: "Calibri"
 });
 
-// === SLIDE 5: SECTION DIVIDER - HOW IT WORKS ===
+// === SLIDE 5: SECTION DIVIDER: HOW IT WORKS ===
 slide = pres.addSlide();
 slide.background = { color: WHITE };
 
@@ -261,7 +266,7 @@ slide.addText("Rosa's workflow (dev lead)", {
   fontFace: "Calibri"
 });
 
-slide.addText("From recordings to scored report in 4 steps — all through Claude Code skills.", {
+slide.addText("From recordings to scored report in 4 steps :  all through Claude Code skills.", {
   x: 0.5, y: 1.1, w: 9.0, h: 0.3,
   fontSize: 16, color: CHARCOAL, fontFace: "Calibri", italic: true
 });
@@ -311,7 +316,7 @@ steps.forEach((step, i) => {
   });
 
   // Arrow (except after last)
-  if (i < steps.length - 1) {
+  if (i < steps.length: 1) {
     slide.addShape(pres.ShapeType.rightArrow, {
       x: xPos + 2.1, y: 2.9, w: 0.3, h: 0.3,
       fill: { color: BLUE },
@@ -322,7 +327,7 @@ steps.forEach((step, i) => {
   xPos += 2.4;
 });
 
-slide.addText("Skills-only MVP — no portal needed. Julian validated: \"terminal is fine, it will be useful.\"", {
+slide.addText("Skills-only MVP :  no portal needed. Julian validated: \"terminal is fine, it will be useful.\"", {
   x: 0.5, y: 4.6, w: 9.0, h: 0.3,
   fontSize: 14, color: CHARCOAL, fontFace: "Calibri", italic: true
 });
@@ -454,7 +459,7 @@ slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
   fontFace: "Calibri"
 });
 
-// === SLIDE 9: SECTION DIVIDER - DELIVERY PLAN ===
+// === SLIDE 9: SECTION DIVIDER: DELIVERY PLAN ===
 slide = pres.addSlide();
 slide.background = { color: WHITE };
 
@@ -486,7 +491,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { type: "none" }
 });
 
-slide.addText("Score existing recordings — prove the framework works.", {
+slide.addText("Score existing recordings :  prove the framework works.", {
   x: 0.5, y: 1.1, w: 7.5, h: 0.3,
   fontSize: 16, color: CHARCOAL, fontFace: "Calibri", italic: true
 });
@@ -553,10 +558,10 @@ slide.addText("What's included:", {
 });
 
 const mvpItems = [
-  "/build — Collect recordings, transcripts, PII redaction gate",
-  "/baseline — Human reviewer scoring flow",
-  "/run — Hybrid scoring (Gemini for audio, Bedrock for text)",
-  "/report — HTML reports with 3 views (summary, comparison, agreement)"
+  "/build :  Collect recordings, transcripts, PII redaction gate",
+  "/baseline :  Human reviewer scoring flow",
+  "/run :  Hybrid scoring (Gemini for audio, Bedrock for text)",
+  "/report :  HTML reports with 3 views (summary, comparison, agreement)"
 ];
 
 yPos = 3.5;
@@ -594,7 +599,7 @@ slide.addShape(pres.ShapeType.rect, {
   line: { type: "none" }
 });
 
-slide.addText("Generate and score new calls — test the current agent version.", {
+slide.addText("Generate and score new calls :  test the current agent version.", {
   x: 0.5, y: 1.1, w: 7.5, h: 0.3,
   fontSize: 16, color: CHARCOAL, fontFace: "Calibri", italic: true
 });
@@ -643,9 +648,9 @@ slide.addText("What's added:", {
 });
 
 const phase2Items = [
-  "/sync — Build timing profiles from real call data",
-  "/generate — Place simulated calls with AI-driven caller",
-  "Terraform module — Tests as code, versioned with the agent"
+  "/sync :  Build timing profiles from real call data",
+  "/generate :  Place simulated calls with AI-driven caller",
+  "Terraform module :  Tests as code, versioned with the agent"
 ];
 
 yPos = 3.5;
@@ -741,7 +746,7 @@ slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
   fontFace: "Calibri"
 });
 
-// === SLIDE 13: SECTION DIVIDER - IMPACT ===
+// === SLIDE 13: SECTION DIVIDER: IMPACT ===
 slide = pres.addSlide();
 slide.background = { color: WHITE };
 
@@ -782,8 +787,8 @@ const impacts = [
     title: "Slalom",
     color: SAGE,
     items: [
-      "Faster delivery — automated testing shortens test cycle",
-      "Differentiated offering — \"we have automated voice testing\"",
+      "Faster delivery :  automated testing shortens test cycle",
+      "Differentiated offering :  \"we have automated voice testing\"",
       "Win-rate lever for Connect pursuits"
     ]
   },
@@ -834,11 +839,11 @@ slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
   fontFace: "Calibri"
 });
 
-// === SLIDE 15: WHAT WE NEED TO VALIDATE ===
+// === SLIDE 15: BUSINESS READINESS ===
 slide = pres.addSlide();
 slide.background = { color: WHITE };
 
-slide.addText("What we need to validate", {
+slide.addText("Business readiness", {
   x: 0.5, y: 0.5, w: 9.0, h: 0.5,
   fontSize: 36, bold: true, color: NAVY, align: "left",
   fontFace: "Calibri"
@@ -846,58 +851,55 @@ slide.addText("What we need to validate", {
 
 slide.addShape(pres.ShapeType.rect, {
   x: 8.5, y: 1.2, w: 1.5, h: 3.5,
-  fill: { color: CORAL, transparency: 85 },
+  fill: { color: SAGE, transparency: 85 },
   line: { type: "none" }
 });
 
-slide.addText("Before build starts in January:", {
+slide.addText("De-risked and validated:", {
   x: 0.5, y: 1.3, w: 7.5, h: 0.3,
   fontSize: 16, bold: true, color: NAVY, fontFace: "Calibri"
 });
 
-// Riskiest assumption callout
+// Success callout
 slide.addShape(pres.ShapeType.rect, {
-  x: 0.7, y: 1.8, w: 7.8, h: 1.3,
-  fill: { color: "FEE2E2" },
-  line: { color: CORAL, width: 2 }
+  x: 0.7, y: 1.8, w: 7.8, h: 1.1,
+  fill: { color: "D1FAE5" },
+  line: { color: SAGE, width: 2 }
 });
 
-slide.addText("⚠️  Riskiest assumption:", {
+slide.addText("✓  Audio quality evaluation validated", {
   x: 1.0, y: 2.0, w: 7.2, h: 0.3,
-  fontSize: 16, bold: true, color: CORAL, fontFace: "Calibri"
+  fontSize: 16, bold: true, color: SAGE, fontFace: "Calibri"
 });
 
-slide.addText("Can Gemini reliably evaluate voice quality from audio?", {
-  x: 1.0, y: 2.35, w: 7.2, h: 0.3,
-  fontSize: 16, bold: true, color: CHARCOAL, fontFace: "Calibri"
-});
-
-slide.addText("Spike: test Gemini on 20 recordings with known defects. Nova Sonic 2.5 ruled out\n(conversational model, not evaluative). If Gemini fails → fall back to transcript heuristics.", {
-  x: 1.0, y: 2.7, w: 7.2, h: 0.5,
+slide.addText("Gemini spike confirmed: tone detection, pronunciation issues, and language identification work reliably. Riskiest technical assumption de-risked.", {
+  x: 1.0, y: 2.35, w: 7.2, h: 0.5,
   fontSize: 13, color: CHARCOAL, fontFace: "Calibri"
 });
 
-slide.addText("Other open items:", {
-  x: 0.5, y: 3.5, w: 7.5, h: 0.3,
+slide.addText("What drives confidence:", {
+  x: 0.5, y: 3.3, w: 7.5, h: 0.3,
   fontSize: 16, bold: true, color: NAVY, fontFace: "Calibri"
 });
 
-const openItems = [
-  "Early adopter confirmation (G-10) — Julian's ACXD lab projects available as internal target; Jamie/Jake to confirm external adopter",
-  "Transport spike (G-16) — Chime PSTN (if account has access), WebRTC, or Connect Testing & Simulation APIs"
+const confidenceItems = [
+  "Julian's ACXD environment available for validation (~1 hour setup)",
+  "Known flow structure eliminates discovery time",
+  "Validation-based estimates account for prompt tuning iterations",
+  "Full scope fits within capacity (208 to 272 hours vs 260 hours available)"
 ];
 
-yPos = 3.9;
-openItems.forEach((item) => {
+yPos = 3.7;
+confidenceItems.forEach((item) => {
   slide.addText("→", {
     x: 0.8, y: yPos, w: 0.3, h: 0.25,
     fontSize: 16, bold: true, color: BLUE, fontFace: "Calibri"
   });
   slide.addText(item, {
-    x: 1.2, y: yPos, w: 7.0, h: 0.4,
+    x: 1.2, y: yPos, w: 7.0, h: 0.3,
     fontSize: 13, color: CHARCOAL, fontFace: "Calibri"
   });
-  yPos += 0.5;
+  yPos += 0.4;
 });
 
 slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
@@ -928,7 +930,7 @@ slide.addText("Next steps:", {
   fontFace: "Calibri"
 });
 
-slide.addText("Audio evaluation spike  ·  Early adopter confirmation  ·  Build starts January 2027", {
+slide.addText("Early adopter confirmation  ·  Transport spike  ·  Build starts January 2027", {
   x: 0.5, y: 4.1, w: 9.0, h: 0.3,
   fontSize: 14, color: CYAN, align: "center",
   fontFace: "Calibri"
