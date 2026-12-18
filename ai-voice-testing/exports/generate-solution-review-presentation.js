@@ -53,7 +53,7 @@ slide.addText("AI Voice Testing", {
   fontFace: "Calibri"
 });
 
-slide.addText("Catch pronunciation, timing, and conversational defects\nbefore customers hear them.", {
+slide.addText("Find pronunciation, timing, and conversational defects at scale.", {
   x: 0.5, y: 3.2, w: 7.0, h: 0.8,
   fontSize: 20, color: WHITE, align: "left",
   fontFace: "Calibri"
@@ -316,7 +316,7 @@ steps.forEach((step, i) => {
   });
 
   // Arrow (except after last)
-  if (i < steps.length: 1) {
+  if (i < steps.length - 1) {
     slide.addShape(pres.ShapeType.rightArrow, {
       x: xPos + 2.1, y: 2.9, w: 0.3, h: 0.3,
       fill: { color: BLUE },
@@ -912,13 +912,13 @@ slide.addText("Slalom. All Rights Reserved. Proprietary and Confidential.", {
 slide = pres.addSlide();
 slide.background = { color: NAVY };
 
-slide.addText("Catch pronunciation, timing,\nand conversational defects", {
+slide.addText("Find pronunciation, timing,\nand conversational defects", {
   x: 0.5, y: 1.8, w: 9.0, h: 0.9,
   fontSize: 40, bold: true, color: WHITE, align: "center",
   fontFace: "Calibri"
 });
 
-slide.addText("before customers hear them.", {
+slide.addText("at scale.", {
   x: 0.5, y: 2.8, w: 9.0, h: 0.6,
   fontSize: 32, bold: true, color: CYAN, align: "center",
   fontFace: "Calibri"
