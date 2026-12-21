@@ -15,18 +15,18 @@ updated: 2026-11-18
 # Problem Statement: AI Voice Testing
 
 ## The statement
-> **Dev leads building voice agents in Amazon Connect** struggle to **test and validate agent behavior at scale** because **every voice response must be heard by a human to evaluate pronunciation, timing, and conversational quality — capping test volume and leaving adversarial and edge cases uncovered.** This matters now because **enterprises are rapidly shifting from scripted IVR to agentic voice, and Slalom sees high demand with limited delivery capacity.** We'll know it's solved when **the framework produces voice quality scores consistent with human evaluators while increasing test volume by an order of magnitude** — Julian's team currently runs up to 100 manual calls per change, taking hours (simple) to days (complex). Baseline consistency threshold to be established via a custom eval UI that collects human scores on voice recordings. [Remaining TBD — G-11]
+> **Dev leads building voice agents in Amazon Connect CX Designer (ACXD)** struggle to **test and validate agent behavior at scale** because **every voice response must be heard by a human to evaluate conversational quality — capping test volume and leaving adversarial and edge cases uncovered.** This matters now because **enterprises are rapidly shifting from scripted IVR to ACXD agents, and Slalom sees high demand with limited delivery capacity.** We'll know it's solved when **the framework automatically generates and executes 1,000+ test scenarios per agent change, scores them via AWS-native models, and surfaces failures in minutes** — Julian's team currently runs up to 100 manual calls per change, taking hours (simple) to days (complex). MVP focuses on automated test generation and execution using ACXD's Testing & Simulation; deep audio quality evaluation (pronunciation, tone, cadence) deferred to Phase 2 pending AWS-native capabilities.
 
 ## 01 · User segment  🟡 Drafted with gaps
-**Primary user:** Dev leads and engineers who build voice and chat agents in Amazon Connect — they configure instructions, actions, knowledge bases, guardrails and handoff rules to human agents. Amazon Connect is the beachhead; the framework should be extensible to other agentic voice platforms in the future. (From Solution 3 notes: persona "Rosa, dev lead")
+**Primary user:** Dev leads and engineers who build AI voice agents using **Amazon Connect CX Designer (ACXD)** — they configure instructions, actions, knowledge bases, guardrails and handoff rules to human agents. ACXD is AWS's newest agentic voice platform (NLX acquisition). (From Solution 3 notes: persona "Rosa, dev lead")
 **Beneficiaries:**
-- **Customer:** Enterprise teams deploying AI voice agents in contact centers who need confidence their agents work correctly before going live
-- **Slalom:** Delivery teams building Amazon Connect voice solutions for clients (Jamie notes high demand, low capacity in voice AI at Slalom — e.g., Ring conversation)
-- **AWS:** Amazon Connect team and field — Julian's team confirmed the testing pain is real
+- **Customer:** Enterprise teams deploying ACXD voice agents in contact centers who need confidence their agents work correctly before going live
+- **Slalom:** Delivery teams building ACXD solutions for clients (Jamie notes high demand, low capacity in voice AI at Slalom — e.g., Ring conversation)
+- **AWS:** Amazon Connect CX Designer team and field — Julian's team confirmed the testing pain is real
 **Early adopters:** [TBD — see G-10]
 
 ## 02 · Pain points  ✅ Drafted
-**Today's workflow & where it breaks:** Testing voice agents in Amazon Connect is entirely manual. Builders make hand-dialed calls, or run chat-based tests hoping they behave the same as voice. Julian confirmed: "when we are building Connect agents, voice experience, it's a lot of manual testing." They listen to recordings, check transcripts, analyze CloudWatch logs, and even paste logs into LLMs via Miro to diagnose why an agent didn't call the knowledge base. (From transcript, ~20:03)
+**Today's workflow & where it breaks:** Testing ACXD voice agents is entirely manual. Builders make hand-dialed calls, or run chat-based tests hoping they behave the same as voice. Julian confirmed: "when we are building Connect agents, voice experience, it's a lot of manual testing." They listen to recordings, check transcripts, analyze CloudWatch logs, and even paste logs into LLMs via Miro to diagnose why an agent didn't call the knowledge base. (From transcript, ~20:03)
 
 The two pains are linked: **a human must hear every voice response to evaluate it**, and that bottleneck caps test volume. Chat tests miss voice-specific defects — pronunciation ("8880" looks fine in text but sounds wrong spoken aloud), response timing, cadence, and tone — so they can't substitute for listening. Because every evaluation requires a person on a call, teams can only run a handful of tests per change, leaving adversarial and edge cases uncovered. The framework must increase test volume **without losing confidence on voice quality**.
 
@@ -40,7 +40,7 @@ The two pains are linked: **a human must hear every voice response to evaluate i
 **Evidence:** Julian Garrido Rodriguez (Slalom Amazon Connect practice, builds Connect solutions for banks and enterprises) confirmed the pain directly in the Nov 13 session and again in a Nov 25 follow-up: up to 100 manual test calls per change, hours-to-days cycle, voice issues (pronunciation, empathy, persona) only caught on real calls. Jamie sees "lots of demand and little capacity at Slalom in voice AI." Jake notes AWS-launched features tend to be limited and don't integrate well with customers' mixed solutions. (From transcript + Solution 3 notes + SME interview 2026-11-25)
 
 ## 03 · Business context  ✅ Drafted
-**Why now:** Enterprises are rapidly adopting agentic voice experiences in contact centers (Julian: "a lot of companies are transforming and moving to this type of experiences"). Amazon Connect recently launched Agentic CX Designer (acquired NLX). The shift from scripted IVR to agentic voice means testing complexity has exploded — agents handle open-ended conversations, not fixed decision trees. Slalom just finished a bank implementation and sees growing pipeline. (From transcript)
+**Why now:** Enterprises are rapidly adopting agentic voice experiences in contact centers (Julian: "a lot of companies are transforming and moving to this type of experiences"). Amazon Connect's Agentic CX Designer (ACXD) is AWS's newest agentic voice platform (NLX acquisition). The shift from scripted IVR to ACXD agents means testing complexity has exploded — agents handle open-ended conversations, not fixed decision trees. Slalom just finished a bank implementation and sees growing pipeline. AWS launched Testing & Simulation (re:Invent 2026) specifically for ACXD, providing native test orchestration. (From transcript)
 **Value by audience:**
 - **Customer:** Faster, more reliable voice agent releases; catch regressions before customers hear them; cover adversarial/edge cases that manual testing misses
 - **Slalom:** Two levers. First, **faster delivery** — automated voice testing shortens the test cycle on Connect engagements, so each project finishes sooner and Slalom can take more of them in a high-demand, low-capacity area (Jamie). Second, **differentiated offering** — "we have automated voice testing, competitors don't" is a win-rate lever for Connect pursuits. Reusable across engagements.
@@ -57,26 +57,28 @@ The two pains are linked: **a human must hear every voice response to evaluate i
 **How we'll produce baselines:** Build a lightweight custom eval UI (S3 + CloudFront + DynamoDB) that plays Connect recordings and collects human scores on a custom rubric (pronunciation, timing, cadence, conversational quality). No off-the-shelf AWS service fits — Ground Truth/A2I are closed to new customers, Bedrock Human Eval is text-only, MTurk is shut down. The custom UI also becomes the ongoing validation tool for score consistency (G-11). Those baselines become the benchmark the framework must match or exceed. (G-12 answered)
 
 ## 05 · Constraints  ✅ Drafted
-- Program: AWS (Amazon Connect) · ~5 hrs/week per builder · solution review wk of Dec 7 · build starts January
-- Must work with Amazon Connect's existing architecture: flows (JSON), SDK, CloudFormation/Terraform, transcripts, recordings in S3, CloudWatch logs (From Camilo's comment)
+- Program: AWS (Amazon Connect CX Designer) · ~5 hrs/week per builder · solution review wk of Dec 21 · build starts January
+- **ACXD-specific for MVP.** Must work with ACXD's architecture: AI agents, Testing & Simulation APIs, transcripts, recordings in S3, CloudWatch logs, AI agent trace details. Platform extensibility deferred to Phase 2. (Dec 21 decision)
+- **AWS-native models only.** AWS will have strong reaction to non-AWS models (Gemini). Must use Bedrock (Nova Sonic, Claude) and Amazon Polly despite known limitations in native audio evaluation. (Jake feedback, Dec 21)
 - **New build, not an extension.** The AgentCore agentic evals accelerator exists but does not support voice. This accelerator is inspired by that framework but is an independent build — no hard dependency on AgentCore's architecture or codebase. (From Solution 3 notes + pod decision)
-- Designed for Connect first, but extensible to other agentic voice platforms (pod decision, PS-01)
-- Stretch goal: leverage new Agentic CX Designer functionality in Connect (Jamie's suggestion)
-- Access: pod has requested access to Innovation Labs Connect Demo via ServiceNow; Julian will share the hotel workshop (CloudFormation template)
-- Jake's caution: AWS-launched features tend to be limited, very platform-tied, and don't integrate well with customers' mixed solutions — the framework should account for this
+- Leverage Testing & Simulation for test orchestration — native ACXD capability from re:Invent 2026
+- Access: Julian's ACXD "Any Company Insurance" environment available (~1 hr setup) for validation
+- Future extensibility to other platforms (Genesys, Twilio) is architectural but not MVP scope
 
-## 06 · Open questions  ✅ Drafted
-- [x] ~~Bedrock audio evaluation (G-13)~~ — Answered: Nova Sonic 2.5 transcribes first, can't evaluate voice natively. Resolved by hybrid architecture (G-15): Gemini for audio, Bedrock for text.
-- [x] ~~Competitive positioning (G-01)~~ — Answered: the framework is an orchestration layer, not a competitor. Tools like DeepEval, AgentCore, and Connect analytics are pluggable components it consumes. The moat is extensibility across voice platforms.
+## 06 · Open questions  🟡 Updated Dec 21
+- [x] ~~Bedrock audio evaluation (G-13)~~ — Answered: Nova Sonic 2.5 transcribes first, can't evaluate voice natively. **Dec 21 decision:** Use Nova Sonic for basic evaluation (AWS-native requirement); defer deep audio quality (pronunciation, tone, cadence) to Phase 2.
+- [x] ~~Gemini hybrid architecture (G-15)~~ — Reversed: AWS constraint prohibits Gemini in MVP pitch. AWS-native models only (Nova Sonic, Bedrock).
+- [x] ~~Transport spike (G-16)~~ — Resolved: Use Testing & Simulation (native ACXD capability from re:Invent 2026) for MVP. Eliminates transport engineering risk.
+- [x] ~~Eval runner approach (G-07)~~ — Updated: Testing & Simulation for orchestration, Nova Sonic for audio (after transcription), Bedrock for text assertions.
+- [x] ~~Developer portal (G-18)~~ — Closed: skills-only for MVP (Julian validated Dec 2026).
 - [x] ~~AWS co-sell / funding alignment (G-02)~~ — Answered: no co-sell assumed for MVP; scoped as customer efficiency
 - [x] ~~Manual testing volume/time baselines (G-03, G-04)~~ — Answered: up to 100 manual calls per change; hours (simple) to days (complex). SME interview, Julian, 2026-11-25.
-- [x] ~~Eval runner approach (G-07)~~ — Answered: direct API calls, no telephony. Gemini for audio, Bedrock for text.
-- [x] ~~Voice-specific quality evaluation (G-08)~~ — Answered: resolved by G-13/G-15 hybrid architecture.
-- [x] ~~Audio chunk access (G-06)~~ — Answered: framework will use complete call recordings from S3
-- [ ] Score consistency threshold (G-11) — What run-to-run reproducibility is acceptable?
-- [ ] Early adopters (G-10) — Who tries this first?
+- [ ] Testing & Simulation recording output (new) — Does T&S produce S3 recordings for audio scoring, or only transcripts/results? Critical for audio evaluation scope.
+- [ ] Score consistency threshold (G-11) — What run-to-run reproducibility is acceptable with Nova Sonic?
+- [ ] Early adopters (G-10) — Who tries this first? Julian's ACXD lab projects available as internal target.
+- [ ] Calibration approach for MVP — Hand-crafted examples, synthetic dataset, or minimal production collection?
 - Parked: G-05 (edge case coverage) — depends on each business's dataset, not the framework's scope
-- Parked: G-09 (Agentic CX Designer) — out of scope for MVP
+- Parked: G-09 (ACXD integration) — now CORE to MVP, not parked
 
 ## Solution ideas (parked for canvas)
 - Generate test scenarios from Connect flows (JSON) and existing transcripts (Camilo's idea)

@@ -15,18 +15,20 @@ profile:
 
 # Product Canvas — AI Voice Testing
 
-> **UVP:** One automated framework to generate, execute, and score voice agent tests at scale — so teams catch pronunciation, timing, and conversational defects before customers hear them.
+> **UVP:** One automated framework to generate, execute, and score ACXD voice agent tests at scale — so teams run 1,000+ test scenarios per change in minutes instead of 100 manual calls taking hours to days.
 
 | Block | Status |
 |---|---|
 | 1 Problem | 🟢 | 2 Segments | 🟢 | 3 UVP | 🟢 | 4 Solution | 🟢 | 5 Competitive | 🟢 | 6 GTM | 🟡 | 7 Effort | 🟢 | 8 Metrics | 🟢 | 9 Differentiation | 🟢 |
 
 ## 1 · Problem  🟢 Drafted
-1. **Human bottleneck on voice evaluation** — Every voice response must be heard by a person to evaluate pronunciation, timing, cadence, and conversational quality. Julian's team makes up to 100 manual calls per change; simple changes take hours, complex ones take days. (G-03, G-04)
-2. **Chat tests miss voice defects** — Text-based alternatives (Connect's chat tester, transcript review) look fine on screen but miss how responses actually sound. "8880" reads correctly but sounds wrong spoken aloud. Julian confirmed: pronunciation (acronyms, numbers like "3,445" vs "3,4,4,5"), empathy tuning, and persona adjustments (accent, tone, speed) are only caught by humans on real calls. (G-14)
+1. **Human bottleneck on voice evaluation** — Every voice response must be heard by a person to evaluate conversational quality. Julian's team makes up to 100 manual calls per change; simple changes take hours, complex ones take days. (G-03, G-04)
+2. **Manual test creation is slow and limited** — Each test requires a human to place a call, speak naturally, and listen to the response. Teams can only cover a handful of scenarios per change, leaving adversarial and edge cases untested.
 3. **Edge and adversarial cases go untested** — Because each test requires a human on a call, teams can't cover the long tail of scenarios — accent variations, interruptions, ambiguous intents, noisy environments — leaving regressions undiscovered until production.
 
-**How it's solved today:** Manual phone calls one at a time (up to 100 per change, all human-placed), Connect's built-in chat test tool (text only), post-hoc transcript and log review in the Connect console, CloudWatch logs pasted into LLMs via Miro for diagnosis, and early adoption of DeepEval (not voice-native). The team uses the ACXD / AI Agents framework (replacing IVR flows). Tools like Kiro speed up the logs/fix cycle but calling is still manual.
+**Note:** Deep audio quality issues (pronunciation of acronyms, numbers like "3,445" vs "3,4,4,5", tone, cadence) are known pain points but require capabilities AWS models don't yet provide natively. MVP focuses on volume and speed; audio quality depth is Phase 2.
+
+**How it's solved today:** Manual phone calls one at a time (up to 100 per change, all human-placed), ACXD's Testing & Simulation (flow correctness only, not audio quality, 5-min/50-turn limit per test), post-hoc transcript and log review in the Connect console, CloudWatch logs pasted into LLMs via Miro for diagnosis. Tools like Kiro speed up the logs/fix cycle but calling is still manual.
 
 ## 2 · Customer segments  🟢 Drafted
 **Users:** Dev leads and engineers who build voice and chat agents in Amazon Connect — they configure instructions, actions, knowledge bases, guardrails, and handoff rules. (Persona: "Rosa, dev lead")
@@ -38,24 +40,31 @@ profile:
 
 **Early adopters:** [TBD — G-10] Candidates: Julian's Connect practice team at Slalom, an active Slalom Connect delivery engagement, or a customer team that just shipped a voice agent and felt the testing pain. Jamie/Jake to identify.
 
-## 3 · Unique value proposition  🟢 Drafted
-**One line:** Automated voice agent testing that hears what chat tests can't — catch pronunciation, timing, and conversational defects at 10× the volume before customers do.
+## 3 · Unique value proposition  🟢 Drafted — updated Dec 21
+**One line:** Automated ACXD voice agent testing that generates and executes 1,000+ test scenarios in minutes — catch conversational defects and regressions before customers do.
 
 **Value by audience:**
-- **Customer:** Ship voice agents with confidence. Cover adversarial and edge cases that manual testing misses. Catch regressions before they reach callers.
-- **Slalom:** Faster delivery (automated testing shortens the test cycle on Connect engagements, so Slalom can take more projects in a high-demand area) + differentiated offering ("we have automated voice testing, competitors don't" is a win-rate lever for Connect pursuits).
-- **AWS:** Strengthens the Connect ecosystem. Addresses a confirmed pain point in the platform's adoption path.
+- **Customer:** Ship ACXD agents with confidence. Cover adversarial and edge cases that manual testing misses (100 manual calls → 1,000+ automated scenarios). Catch regressions in minutes, not days.
+- **Slalom:** Faster delivery (automated testing shortens the test cycle on ACXD engagements, so Slalom can take more projects in a high-demand area) + differentiated offering ("we have automated ACXD testing built on AWS-native capabilities" is a win-rate lever for Connect pursuits).
+- **AWS:** Showcases ACXD's Testing & Simulation capability. Addresses a confirmed pain point in ACXD adoption. AWS-native solution (Bedrock, Nova Sonic, Testing & Simulation).
 
-## 4 · Solution  🟢 Drafted — all architecture decisions resolved
-Six capabilities backed by a shared core engine. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro), and optionally through a developer portal UI (§8 of architecture). Tests and rubrics are declared as code in Terraform next to the agent they test.
+## 4 · Solution  🟢 Drafted — MVP scope adjusted Dec 21
+Core engine with AI-driven test generation and execution. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro). Tests and rubrics are declared as code in Terraform next to the agent they test.
 
+**MVP (generation-first):**
 | Problem | Capability that solves it |
 |---|---|
-| Every test requires a human on a phone call | **Data collection + Eval runner** (`/build` + `/run`) — Collect production artifacts, build a golden dataset with PII redaction, score via Gemini (audio) + Bedrock (text). Customizable score matrix declared in Terraform. |
-| Voice quality can only be judged by listening | **Voice caller + Voice quality scorer** (`/generate` + `/run`) — Place real simulated calls into a test Connect instance with an AI-driven caller, then score recordings via Gemini API for pronunciation, cadence, tone, timing. Tests the *current* agent version, not just old recordings. |
-| Results are scattered across logs and transcripts | **Score & report** (`/report`) — Self-contained HTML reports with three views: run summary, run comparison, human vs. automated validation. Timing regressions visible per turn. |
-| No baseline for "good enough" | **Human eval baseline** (`/baseline`) — CLI-driven per-turn defect scoring; produces calibration data (few-shot examples for the LLM judge) + comparison baselines. Developer portal option adds synced audio player. |
-| Manual test creation is slow and inconsistent | **Test definition as code + Flow sync** (Terraform + `/sync`) — Scenarios, rubrics, and expected outcomes declared in Terraform. Flow sync builds timing profiles so the simulated caller speaks at the right moment. Change-aware test selection runs only affected scenarios. |
+| Manual test creation is slow and limited | **Test definition as code** (Terraform) — Scenarios, personas, and rubrics declared in Terraform. One scenario expands into many calls across variations. |
+| Every test requires a human on a phone call | **Voice caller + AI caller agent** (`/generate`) — AI-driven simulated caller places real calls into test ACXD instance via Testing & Simulation (native ACXD capability). Tests the *current* agent version automatically. |
+| Flow timing must be known for realistic calls | **Flow sync** (`/sync`) — Parses ACXD agent definition and samples real contact timing to build per-turn windows for the caller. |
+| Voice quality can only be judged by listening | **Eval runner** (`/run`) — Scores test results via AWS-native models: Nova Sonic (audio evaluation after transcription) + Bedrock (text assertions). Customizable score matrix from Terraform. |
+| Results are scattered across logs | **Score & report** (`/report`) — Self-contained HTML reports: pass rates, failing scenarios, score deltas after agent changes. |
+
+**Phase 2 (validation and baselines):**
+| Problem | Capability that solves it |
+|---|---|
+| Need production baseline for comparison | **Data collection** (`/build`) — Collect production ACXD recordings, transcripts, traces; PII redaction; structured inventory. |
+| Automated scores need human calibration | **Human eval baseline** (`/baseline`) — CLI-driven per-turn defect scoring; produces calibration examples (few-shot for LLM judge) + comparison baselines. |
 
 ## 5 · Competitive landscape  🟢 Drafted
 | Alternative | Type | Gap for our segment | Source |
@@ -67,9 +76,9 @@ Six capabilities backed by a shared core engine. Developers reach the engine thr
 | AgentCore agentic evals accelerator | Slalom internal | Does not support voice. Text/chat agent evaluation only. Inspiration but not extensible to audio. | Pod research |
 | CloudWatch + LLM via Miro | Manual workaround | Ad-hoc, no repeatability, no scoring rubric, no regression tracking. | Julian interview |
 | AWS Agentic CX Designer | AWS (new) | Limited, very platform-tied, doesn't integrate well with customers' mixed solutions. No testing focus. | Jake |
-| Connect Testing & Simulation | AWS built-in (re:Invent 2026) | Covers flow correctness with a synthetic customer (path validation, attribute checks, expected outcomes). Does **not** evaluate voice quality — no pronunciation, timing, cadence, or tone scoring. 5-min/50-turn limit per test. | re:Invent 2026 |
+| Connect Testing & Simulation | AWS built-in (re:Invent 2026) | Covers flow correctness with a synthetic customer (path validation, attribute checks, expected outcomes). Does **not** evaluate voice quality — no audio-based scoring. 5-min/50-turn limit per test. **Used by our framework** as the transport layer for MVP. | re:Invent 2026 |
 
-**Positioning:** The framework is an **orchestration layer**, not a competitor to these tools. DeepEval, AgentCore, Connect analytics, and Connect Testing & Simulation are pluggable components it can consume or wrap. Connect's native testing covers flow correctness — the framework scores voice quality on actual audio, which no native tool evaluates. The unique value is end-to-end voice testing — from scenario generation through voice execution to audio quality scoring — which no single tool covers today.
+**Positioning:** The framework **extends** Testing & Simulation. T&S orchestrates the calls (synthetic customer → ACXD agent); our framework generates the scenarios (what to test), provides the AI caller behavior (persona, tactics, goals), and scores the results (AWS-native models: Nova Sonic + Bedrock). T&S handles "can the call happen"; we handle "what to call about and whether it worked." The unique value is end-to-end automated testing — from scenario generation through AI-driven execution to quality scoring — which no single tool provides today.
 
 ## 6 · GTM strategy  🟡 Drafted — needs validation
 **Route to market:** Slalom delivery engagements → embedded in Connect projects as a testing accelerator. Not a standalone product sale.
@@ -84,35 +93,36 @@ Six capabilities backed by a shared core engine. Developers reach the engine thr
 
 **Pricing model:** No direct pricing for MVP. Value captured through faster delivery (more projects) and higher win rate on Connect pursuits. Future: potential AWS Marketplace listing or customer licensing if demand warrants.
 
-## 7 · Level of effort  🟢 Drafted — validation-based estimates, MVP scope decided
+## 7 · Level of effort  🟢 Drafted — validation-based estimates, **generation-first MVP** (Dec 21)
 
-With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: do collectors return correct data from real S3/CloudWatch, does PII redaction gate properly, do scoring prompts produce consistent results, does the timing profile match reality, does the generated caller behave realistically.
+With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: does Testing & Simulation integration work, do timing profiles match reality, does the AI caller behave realistically, do scoring prompts produce consistent results with Nova Sonic.
 
-**Pre-build: spikes** (resolve before build starts — not counted in build time):
-- Audio evaluation spike: Gemini on 20 recordings with known defects (riskiest assumption)
-- Transport spike (G-16): three options — Chime PSTN (if account has access; closed to new customers Oct 2026), WebRTC, Connect Testing & Simulation APIs
+**Pre-build: spikes** (resolve before build starts):
+- ~~Audio evaluation spike: Gemini~~ — **Reversed**: AWS constraint prohibits Gemini. Use Nova Sonic (transcribes first, known limitations on deep audio quality).
+- ~~Transport spike (G-16)~~ — **Resolved**: Use Testing & Simulation (native ACXD capability). Eliminates transport engineering risk.
+- **New spike needed:** Does Testing & Simulation produce S3 recordings for audio scoring, or only transcripts/results?
 
-**MVP build — full scope (validation-based, targeted at Julian's ACXD flow):**
+**MVP build — generation-first (validation-based, targeted at Julian's ACXD flow):**
 
 | Phase | Validation days | Main bottleneck |
 |---|---|---|
 | Terraform `voice_eval` module | 1 | Low — fast feedback from `terraform plan` |
-| `/sync` — flow parser, timing measurement, profile | 3–4 | ACXD CloudWatch log format |
-| `/build` — collectors, merge, inventory, snapshot, PII gate | 3–4 | PII redaction gate logic (provider does detection) |
-| `/generate` — caller agent, transport, orchestrator | 7–10 | Transport stability (longest phase, flow-agnostic) |
-| `/baseline` — CLI reviewer flow, audio playback | 1 | Low — simple UI over existing data |
-| `/run` — hybrid model split, rubric-driven scoring | 6–8 | Scoring prompt consistency (Gemini spike required multiple prompt iterations) |
-| `/report` — HTML reports, three views | 3 | Comparison logic edge cases |
-| Integration and testing | 2–3 | End-to-end flow |
-| **Total** | **~26–34 days** | |
+| `/sync` — ACXD agent parser, timing measurement, profile | 3–4 | ACXD timing extraction (AI agent turns have non-deterministic latency) |
+| `/generate` — caller agent, Testing & Simulation integration, orchestrator | 6–8 | Testing & Simulation API integration, caller realism (reduced from 7–10 because transport is provided) |
+| `/run` — AWS-native scoring (Nova Sonic + Bedrock), rubric-driven | 6–8 | Nova Sonic scoring consistency, prompt engineering for transcription-based audio eval |
+| `/report` — HTML reports, run summary and comparison | 3 | Report logic is flow-agnostic |
+| Integration and testing | 2–3 | End-to-end flow with Testing & Simulation |
+| **Total** | **~21–27 days** | |
 
-**MVP / Phase 2 split:**
-- **MVP (4 skills: `/build`, `/run`, `/baseline`, `/report`):** ~14–17 validation days → ~2–3 months calendar
-- **Phase 2 (`/sync`, `/generate`, Terraform module):** ~12–17 validation days → ~2–2.5 months calendar
+**Phase 2 (validation and baselines):**
+- `/build` — collectors, merge, inventory, snapshot, PII gate: 3–4 days
+- `/baseline` — CLI reviewer flow, audio playback: 1 day
+- Advanced reporting (human vs. automated comparison): 1 day
+- **Phase 2 total:** ~5–6 days
 
-**Why estimates are tighter:** Julian's ACXD "Any Company Insurance" environment is available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, and the scoring engine is rubric-driven — domain knowledge lives in spec.json and calibration data, not in framework code. Build general, validate narrow.
+**Why estimates changed:** Testing & Simulation eliminates transport engineering (biggest risk), reducing `/generate` from 7–10 to 6–8 days. Julian's ACXD "Any Company Insurance" environment is available (~1 hr setup), synthetic customer data simplifies PII validation, known flow structure eliminates discovery time, and the scoring engine is rubric-driven — domain knowledge lives in spec.json, not in framework code. Build general, validate narrow.
 
-**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Full scope: ~3.5–4.5 months calendar. MVP: ~2–3 months. Full scope now fits within capacity (208–272 hrs vs. 260 hrs available). Solution review week of Dec 7; build starts January.
+**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Generation-first MVP: ~21–27 validation days = ~168–216 hrs = **~3–3.5 months calendar**. Full scope (MVP + Phase 2): ~26–33 days = ~208–264 hrs = **~3.5–4.5 months**. Fits capacity (260 hrs available through June). Solution review week of Dec 21; build starts January.
 
 **Run-cost drivers:**
 - Gemini Flash API calls for audio evaluation (~$3 per 100 test cases)
@@ -140,14 +150,14 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 | Conversation defect rate | Quality | TBD — human eval UI during build | Trend downward across agent iterations | Ongoing post-MVP | Human reviewers flag defects per turn. Defect rate = flagged turns / total turns. Tracked per agent version to show whether changes improve or regress quality. |
 | Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | During build | Eval UI usage metrics |
 
-## 9 · Differentiation  🟢 Drafted
+## 9 · Differentiation  🟢 Drafted — updated Dec 21
 **What makes this defensible:**
-1. **Voice-native evaluation** — Every alternative evaluates text. This framework evaluates what the caller actually hears: pronunciation, timing, cadence, and conversational quality on real audio.
-2. **End-to-end orchestration** — Single framework covers test definition → flow sync → data collection → simulated calls → audio scoring → reporting. No stitching together manual steps or separate tools.
-3. **Tests as code** — Scenarios, rubrics, and expected outcomes declared in Terraform next to the agent, versioned in the same PR. Change-aware test selection runs only affected scenarios — a prompt change doesn't re-run the whole suite.
-4. **Platform-extensible by design** — Connect is the beachhead, but the architecture separates platform-specific collectors and caller transports from platform-agnostic capabilities (scoring, reporting, timing). Extending to other voice platforms (Genesys, Twilio, etc.) means writing a new collector, not rebuilding the framework.
-5. **Human-calibrated scoring** — The CLI-driven baseline flow produces ongoing human baselines, so the framework's automated scores stay validated against real human judgment — not just model self-assessment.
-6. **Slalom delivery moat** — Reusable across engagements. Each Connect project that uses the framework sharpens Slalom's expertise with it — better scenario patterns, refined rubrics, lessons on what assertions catch real defects — but customer data is never shared or pooled. Each engagement's data stays with that customer. The advantage accumulates in the framework's design and the team's know-how, not in a central data repository.
+1. **AI-driven test generation at scale** — One Terraform scenario expands into 1,000+ calls across personas, accents, tactics, and adversarial variations. Competitors require manual test creation. 10× volume increase vs. manual testing (100 manual calls → 1,000+ automated).
+2. **ACXD-native integration** — Built specifically for Amazon Connect CX Designer using Testing & Simulation (re:Invent 2026). Leverages AWS's newest agentic voice platform, not generic Connect flows. Showcases AWS capabilities.
+3. **End-to-end orchestration** — Single framework covers test definition → timing profiles → AI-driven calls → quality scoring → reporting. No stitching together manual steps or separate tools. Testing & Simulation handles transport; we provide scenario intelligence and scoring.
+4. **Tests as code** — Scenarios, personas, and rubrics declared in Terraform next to the agent, versioned in the same PR. Change-aware test selection runs only affected scenarios — a prompt change doesn't re-run the whole suite.
+5. **AWS-native scoring** — Uses Bedrock (Nova Sonic + Claude) for evaluation, not external dependencies. Aligns with AWS partner requirements. Scoring prompts are rubric-driven — domain knowledge lives in spec.json, not framework code.
+6. **Slalom delivery moat** — Reusable across ACXD engagements. Each project sharpens Slalom's expertise — better scenario patterns, refined rubrics, lessons on what assertions catch real defects. Customer data never pooled. Advantage accumulates in framework design and team know-how, not data.
 
 ## Coherence check
 - [x] Features ↔ problems — Each problem in block 1 maps to a specific capability in block 4
@@ -156,6 +166,12 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 - [x] Metrics ↔ UVP — "10× volume" and "score consistency" directly validate the UVP claims
 
 ## Riskiest assumption
-✅ **Gemini can reliably evaluate voice quality from audio — VALIDATED.** The framework needs native audio evaluation for `voice_quality` assertions — pronunciation, cadence, tone, timing. **Spike completed (Dec 2026):** Gemini successfully identified tone ("frustrated" with elevated pitch and sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scored across multiple dimensions (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language detection accuracy. **Riskiest assumption de-risked.**
+⚠️ **Testing & Simulation produces usable artifacts for quality scoring — TBD.** The MVP depends on Testing & Simulation to orchestrate calls. **Open question:** Does T&S write call recordings to S3 (enabling Nova Sonic audio evaluation), or only produce internal transcripts/results (limiting scoring to text assertions only)?
 
-*Previous riskiest (resolved):* G-13 / G-15 — whether Bedrock models could handle audio evaluation. Answer: no. Nova Sonic v1 transcribed first; Nova Sonic 2.5 is speech-to-speech but designed to converse, not evaluate (confirmed Dec 2026). Decision: hybrid architecture with Gemini for audio. Spike validated Gemini's capability Dec 2026.
+**De-risk plan:** Verify T&S output artifacts before January build start:
+1. Run a T&S test against Julian's ACXD "Any Company Insurance" agent
+2. Check S3 for recordings and CloudWatch for detailed logs
+3. If recordings exist → MVP proceeds as designed (audio + text scoring)
+4. If only transcripts → MVP is text-only scoring; defer audio evaluation to Phase 2 when native AWS audio capabilities improve
+
+**AWS model constraint accepted:** Gemini spike (Dec 2026) proved native audio evaluation works, but AWS will reject non-AWS models. Nova Sonic transcribes first (can't natively detect pronunciation/tone/cadence) — this is a known limitation. MVP uses Nova Sonic for basic audio evaluation; deep audio quality deferred to Phase 2 pending AWS-native capabilities.
