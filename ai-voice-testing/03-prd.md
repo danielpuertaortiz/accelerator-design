@@ -4,14 +4,14 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 4 of 5
 status: ready-for-review
-readiness: Ready with gaps (2)
-updated: 2026-12-15
+readiness: Ready with gaps (1)
+updated: 2026-12-21
 profile:
   value_play: customer-efficiency
   audiences: [Customer, Slalom]
   partner: none
-  platform: AWS (Amazon Connect)
-sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, build-estimates.md]
+  platform: AWS (Amazon Connect ACXD)
+sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, MVP-PHASE2-SPLIT-FINAL.md]
 ---
 
 # PRD — AI Voice Testing
@@ -23,30 +23,36 @@ sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, bui
 
 **Why now:** Enterprises are rapidly shifting from scripted IVR to agentic voice in contact centers. Amazon Connect launched Agentic CX Designer (NLX acquisition). Testing complexity has exploded — agents handle open-ended conversations, not fixed decision trees. Slalom sees high demand and low capacity in voice AI delivery. Julian's team makes up to 100 manual calls per change, taking hours to days. (PS-03, G-03, G-04)
 
-**UVP:** One automated framework to generate, execute, and score voice agent tests at scale — so teams catch pronunciation, timing, and conversational defects before customers hear them. (PC-3)
+**UVP (MVP):** Infrastructure-as-code test generation for AWS Testing & Simulation — define one scenario in Terraform, automatically create 1,000+ AI-driven test cases, execute via Testing & Simulation, and get unified reporting. Scale T&S with IaC. (PC-3)
 
-**Solution summary:** Six capabilities backed by a shared core engine: test definition as code (Terraform), flow sync (`/sync`), data collection (`/build`), voice caller (`/generate`), human eval baseline (`/baseline`), eval runner (`/run`), and score & report (`/report`). Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro), and optionally through a developer portal UI. The eval runner uses a hybrid model split: Gemini for audio quality evaluation, Bedrock for text-based assertions. Tests and rubrics are declared in Terraform next to the agent they test, versioned in the same PR. (PC-4, Architecture)
+**UVP (Phase 2):** Beyond functional correctness: multi-dimensional voice quality scoring with custom rubrics. Catch pronunciation errors, tone issues, and conversational defects that expected outcome evaluation alone misses.
+
+**Solution summary (MVP — Phase 1):** Two skills backed by AWS Testing & Simulation: test definition as code (Terraform module), test generation (`/test-generate`), and reporting (`/test-report`). T&S provides synthetic customer, test execution, and functional correctness evaluation. We provide scenario explosion (1 → 1,000+ tests), IaC integration, and unified reporting. Skills-based interface in Claude Code — no separate CLI tool. (PC-4, Architecture)
+
+**Solution summary (Phase 2):** Add custom audio quality scoring via Nova Sonic (AWS-native) + Bedrock, production data collection (`/build`), human baseline calibration (`/baseline`), and enhanced eval runner (`/run`). Rubric-driven multi-dimensional scoring: pronunciation, tone, cadence, KB usage, guardrails.
 
 ## 2 · Goals and non-goals  ✅
 
-**Goals**
-1. **Increase test volume by an order of magnitude** — from ~100 manual calls per change to 1,000+ automated scenarios, covering adversarial and edge cases that manual testing can't reach. (PS-02, PC-1)
-2. **Reduce test cycle time from hours/days to minutes** — a prompt change produces a scored report in minutes, not a day of manual calling and log review. (PS-02, PC-1)
-3. **Catch voice-specific defects before customers hear them** — pronunciation, timing, cadence, tone, and persona issues detected automatically on real audio, not just on text. (PS-02, PC-1)
-4. **Validate automated scoring against human judgment** — human baselines anchor the LLM judge, and ongoing comparison ensures the framework's scores stay trustworthy. (PC-8, G-11)
+**MVP Goals (Phase 1)**
+1. **Increase test volume by an order of magnitude** — from ~100 manual calls per change to 1,000+ T&S-executed scenarios, covering adversarial and edge cases that manual testing can't reach. (PS-02, PC-1)
+2. **Reduce test cycle time from hours/days to minutes** — agent change tested in minutes via T&S, not hours/days of manual calling. (PS-02, PC-1)
+3. **Prove volume orchestration value** — demonstrate IaC-driven scenario explosion + unified reporting saves significant time and catches more defects.
+
+**Phase 2 Goals** (contingent on MVP success + Spike 2 validation)
+4. **Catch voice-specific defects T&S misses** — pronunciation, timing, cadence, tone issues detected via custom audio quality scoring beyond T&S expected outcome evaluation. (PS-02, PC-1)
+5. **Validate automated scoring against human judgment** — human baselines anchor the LLM judge, and ongoing comparison ensures custom scores stay trustworthy (target: 90%+ agreement). (PC-8, G-11)
 
 **Non-goals**
 | Non-goal | Why it's out |
 |---|---|
-| Replace manual testing entirely | The framework augments human judgment — humans score calibration cases, validate automated results, and handle subjective quality calls. Full replacement is not the goal. |
-| Support non-voice channels (chat, email) | Text-based testing is covered by existing tools (DeepEval, AgentCore). This framework's differentiation is voice-native evaluation. Chat tests are out of scope. (PC-5) |
-| Build a general-purpose AI evaluation framework | The framework orchestrates voice-specific testing. General evaluation (text accuracy, RAG quality) is handled by pluggable components like DeepEval or AgentCore. (PC-5, G-01) |
-| Test non-Connect voice platforms in MVP | Connect is the first target, but the framework is designed so adding another platform (Genesys, Twilio) means writing new collectors and transport, not rebuilding the engine. No AWS-specific dependencies in the core. (PS-05, SME interviews) |
-| Build a tool specific to ACXD / AI Agents framework | The framework tests any Connect voice agent regardless of how it was built. Julian's team uses ACXD, and research confirms ACXD artifacts (recordings, transcripts, logs) use standard Connect structure — no ACXD-specific collectors needed. The testing surface is the Connect flow and its artifacts, not the authoring tool. (SME interviews, Dec 2026 research) |
-| Replace Connect's native Testing & Simulation | Connect (re:Invent 2026) now has built-in flow correctness testing with a synthetic customer. That covers path validation — we score voice quality on the actual audio, which Connect's native testing doesn't evaluate. The framework may wrap the native APIs (G-16 spike decides) but doesn't rebuild what they already do. |
-| Automate the full CI/CD pipeline | MVP is developer-driven — the dev runs skills manually during the inner loop. CI/CD integration (run on Terraform PRs, attach reports) is a future extension. |
-| Production monitoring or alerting | The framework is a testing tool for the dev cycle, not a production observability layer. It surfaces errors from its own runs (failed collectors, redaction failures, call outcomes, scoring issues) in the same immutable records and reports — but it doesn't watch a live production agent or send alerts. Post-deployment monitoring stays with Connect's native tools. |
-| Pooling or sharing customer data across engagements | Each engagement's data stays with that customer. The reusability moat is in the framework design and team know-how, not a central data repository. (PC-9) |
+| Replace T&S expected outcome evaluation (MVP) | MVP relies 100% on T&S functional correctness evaluation. Custom scoring deferred to Phase 2. |
+| Support non-ACXD Connect agents in MVP | MVP targets Amazon Connect CX Designer (ACXD) agents only. Broader Connect support and other platforms (Genesys, Twilio) are Phase 3+. Architecture designed for multi-platform, but MVP proves value on ACXD first. |
+| Replace manual testing entirely | Framework augments human judgment. Phase 2 humans score calibration cases, validate automated results. MVP proves volume value first. |
+| Support non-voice channels (chat, email) | Voice-native evaluation is the differentiation. Text-based testing covered by existing tools. (PC-5) |
+| Build custom transport / caller agent | T&S provides synthetic customer and test execution. No custom transport engineering needed. |
+| Automate the full CI/CD pipeline | MVP is developer-driven — skills run manually. CI/CD integration (Terraform PR automation) is Phase 4+. |
+| Production monitoring or alerting | Testing tool for dev cycle, not production observability. Post-deployment monitoring stays with Connect's native tools. |
+| Pooling customer data across engagements | Each engagement's data stays with that customer. Reusability is in framework design, not data. (PC-9) |
 
 ## 3 · Users and use cases  ✅
 
@@ -66,23 +72,30 @@ sources: [01-problem-statement.md, 02-product-canvas.md, 03-architecture.md, bui
 
 ## 4 · Requirements  ✅
 
+### MVP Requirements (Phase 1) — 6-7 validation days
+
 | ID | Requirement | Priority | Traces to | How we'll verify |
 |---|---|---|---|---|
-| FR-1 | Collect production recordings, transcripts, and execution traces from Connect S3 and CloudWatch into a structured inventory, correlated by conversation ID | Must | PC-4, UC-3 | Point collectors at a real Connect environment with 50+ contacts; verify all three evidence types are found and correctly merged |
-| FR-2 | PII-redact all content before it enters the dataset — redaction is a gate, not best-effort; artifacts that fail redaction are excluded | Must | PS-05, Architecture | Review redacted output against originals for a sample of 20 conversations; confirm no PII leaks; confirm failed artifacts are excluded with logged reason |
-| FR-3 | Partition the golden dataset into calibration (few-shot examples) and eval (scored by the runner) sets with a reproducible random seed | Must | Architecture §3, UC-4 | Build a dataset, verify partition labels, re-run with same seed and confirm identical split |
-| FR-4 | Present conversations to a human reviewer for per-turn defect scoring, with audio playback and redacted transcript | Must | PC-4, UC-4 | A reviewer scores 10 conversations in under 100 minutes; scores are saved as immutable baselines |
-| FR-5 | Score test cases via Gemini (audio — voice quality) and Bedrock (text — response accuracy, guardrails, flow correctness) using calibration examples as few-shot context | Must | PC-4, G-15, UC-1 | Run scorer on 50 test cases with calibration examples loaded; verify correct model routing by evidence type and scored_by; verify scores are structured per the assertion schema |
-| FR-6 | Produce immutable eval run records with spec hash, git commit, model IDs, and per-test-case assertion results | Must | Architecture §5, UC-5 | Run the scorer twice with identical inputs and config; verify records are complete and scores are within the consistency tolerance (G-11) |
-| FR-7 | Generate self-contained HTML reports with three views: run summary, run-to-run comparison, and human vs. automated agreement | Must | PC-4, UC-5 | Generate reports for each view; verify a dev unfamiliar with the tool can understand what changed in under 2 minutes |
-| FR-8 | Declare test scenarios, scoring rubrics (criteria, weights, thresholds), and expected outcomes in a Terraform module; validate at `plan` time; output `spec.json` | Must | PC-4, UC-2 | Run `terraform plan` with invalid inputs (bad threshold, missing field); verify plan-time errors. Run with valid inputs; verify spec.json matches expected schema |
-| FR-9 | Build a timing profile for a Connect flow by parsing the flow graph and sampling real contact timing data (p50/p95 per turn per path) | Must | Architecture §2, UC-6 | Point at a real flow with 20+ contacts; verify profile windows match a manual review of the same recordings |
-| FR-10 | Place real simulated calls into a test Connect instance with an AI-driven caller that follows scenario briefs, respects timing profiles, and tags contacts for collection | Must | PC-4, UC-6 | Run a 20-call campaign; verify every contact is tagged, caller stays on-goal, calls end correctly, recordings and transcripts are produced |
-| FR-11 | Expand Terraform scenarios into concrete caller briefs (persona × variation) with deterministic seeds for reproducibility | Must | Architecture §4, UC-6 | Expand a scenario with 3 personas and 20 variations; verify 60 unique briefs; re-run with same seed and confirm identical output |
-| FR-12 | Enforce safety controls: allowlist-only dialing, per-campaign budget and minute limits, dry-run cost estimation | Must | Architecture §4, PS-05 | Attempt to dial a number not in spec.json — verify refusal. Set a 5-call budget — verify enforcement. Compare dry-run estimate to actual cost |
-| FR-13 | Support change-aware test selection: match Terraform plan changes against scenario `covers` lists to run only affected scenarios | Nice | Architecture §1 | Change a Lambda in Terraform; verify only scenarios with that Lambda in `covers` are selected |
-| FR-14 | Mine golden dataset transcripts to propose new test scenarios for the dev to accept or reject | Nice | Architecture §4 | Feed 50 production transcripts; verify proposed scenarios are relevant and diverse; verify dev can accept/reject |
-| FR-15 | Developer portal (local): web UI where each skill is a page module, with audio player synced to transcript for the baseline module | Nice | Architecture §8, G-18 | [TBD — pending G-18 decision] |
+| FR-8 | Declare test scenarios in Terraform module (T&S format: reason_for_contact, expected_outcome, known_inputs, personas, variations); validate at `plan` time; output `spec.json` | Must (MVP) | PC-4, UC-2 | Run `terraform plan` with invalid inputs (missing field, invalid persona); verify plan-time errors. Run with valid inputs; verify spec.json matches T&S API schema |
+| FR-10 | Generate test cases via AWS SDK (`CreateTestCaseCommand`) from Terraform scenarios with scenario explosion (1 × personas × variations → N test cases); execute via T&S SDK (`StartTestExecutionCommand`) | Must (MVP) | PC-4, UC-6 | Explode 1 scenario with 3 personas × 20 variations → verify 60 T&S test cases created. Execute batch; verify T&S handles execution with 5-concurrent limit |
+| FR-11 | Scenario explosion: deterministic variation seeds for reproducibility | Must (MVP) | Architecture §2 | Re-run explosion with same seed; verify identical test case payloads |
+| FR-7a | Generate HTML report (MVP): run summary (overall pass rate, per-scenario pass rates, failing test cases with T&S explanations, Terraform metadata) | Must (MVP) | PC-4, UC-5 | Generate report for campaign; verify dev can identify failing scenarios and T&S explanations in under 2 minutes |
+| FR-7b | Generate HTML report (MVP): run-to-run comparison (which scenarios flipped, pass rate deltas per scenario) | Must (MVP) | PC-4, UC-5 | Run two campaigns (before/after agent change); generate comparison report; verify regressions/improvements visible |
+
+### Phase 2 Requirements — 9-11 validation days
+
+| ID | Requirement | Priority | Traces to | How we'll verify |
+|---|---|---|---|---|
+| FR-1 | Collect production recordings, transcripts, and execution traces from ACXD S3 and CloudWatch into structured inventory, correlated by conversation ID | Must (Phase 2) | PC-4, UC-3 | Point collectors at Julian's ACXD environment with 50+ contacts; verify all three evidence types found and merged |
+| FR-2 | PII-redact all content before entering dataset — redaction is gate; failed artifacts excluded | Must (Phase 2) | PS-05, Architecture | Review redacted output for 20 conversations; confirm no PII leaks; confirm exclusion with logged reason |
+| FR-3 | Partition golden dataset into calibration (few-shot examples) and eval sets with reproducible random seed | Must (Phase 2) | Architecture §3 | Build dataset, verify partition labels, re-run with same seed for identical split |
+| FR-4 | Present conversations to human reviewer for per-turn defect scoring, with audio playback and redacted transcript | Must (Phase 2) | PC-4, UC-4 | Reviewer scores 10 conversations in under 100 minutes; immutable baselines saved |
+| FR-5 | Score test cases via Nova Sonic (audio — pronunciation, tone, cadence) and Bedrock (text — response accuracy, guardrails, KB usage) using calibration examples as few-shot context | Must (Phase 2) | PC-4, G-22, UC-1 | Run scorer on 50 test cases with calibration loaded; verify model routing; verify structured scores |
+| FR-6 | Produce immutable eval run records with spec hash, git commit, model IDs, per-test-case assertion results | Must (Phase 2) | Architecture §5, UC-5 | Run scorer twice with identical inputs; verify consistency within tolerance (G-11) |
+| FR-7c | Enhanced HTML report (Phase 2): human vs automated comparison view | Must (Phase 2) | PC-4, UC-5 | Generate report comparing human baseline to automated scores; verify agreement rate calculation |
+| FR-13 | Support change-aware test selection: match Terraform plan changes against scenario `covers` lists | Nice (Phase 2) | Architecture §1 | Change Lambda in Terraform; verify only affected scenarios selected |
+| FR-14 | Mine production transcripts to propose new scenarios for dev to accept/reject | Nice (Phase 2) | Architecture §3 | Feed 50 transcripts; verify relevant/diverse proposals |
+| FR-15 | Developer portal (local): baseline + reporting modules with synced audio player | Nice (Phase 2) | Architecture §7 | [Pending Phase 2 approval] |
 
 | ID | Requirement | Priority | Traces to | How we'll verify |
 |---|---|---|---|---|
@@ -104,19 +117,35 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 
 ## 5 · Success metrics  ✅
 
+### MVP Success Metrics (Phase 1)
+
 | Metric | Category | Baseline | Target | By when | How measured |
 |---|---|---|---|---|---|
-| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 1,000+ automated scenarios per change | End of MVP | Count automated scenarios vs. manual per agent change |
-| Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | End of MVP | Wall-clock time: manual test cycle vs. framework inner loop (`/generate` → `/run` → `/report`) |
-| Score consistency (run-to-run) | Reliability | Determined empirically during `/run` build (G-11) | ≥0.90 verdict agreement across repeated runs | During build | Pass same recordings to same scorer N times with identical config; measure verdict variance. Tuning target — may differ per assertion type |
-| Edge case / adversarial coverage | Quality | Near zero (manual testing can't cover the long tail) | 50+ adversarial/edge scenarios per agent | End of MVP | Count adversarial and edge-case scenarios in the Terraform spec executed per run |
-| Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr via `/baseline` | During build | Measure time per conversation in reviewer sessions |
-| **Guardrail:** Agent quality — false negatives | Quality | Qualitative — Julian confirmed voice issues regularly escape manual testing (G-14) | ≤5% false negative rate | Post-MVP | Framework scores a run → human reviews a sample → (framework-pass ∩ human-fail) / total human-fail |
-| Conversation defect rate | Quality | TBD — human eval UI during build | Trend downward across agent iterations | Ongoing post-MVP | Flagged defect turns / total turns, tracked per agent version |
+| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian) | 1,000+ T&S tests per change | End of MVP | Count T&S test cases generated from Terraform scenarios |
+| Time to test a voice agent change | Efficiency | Hours/days (G-04, Julian) | Minutes per change (80%+ reduction) | End of MVP | Wall-clock: manual cycle vs. `/test-generate` → `/test-report` |
+| Edge case / adversarial coverage | Quality | Near zero (manual can't cover long tail) | 50+ adversarial/edge scenarios per agent | End of MVP | Count adversarial scenarios in Terraform spec executed per campaign |
+| Campaign execution time | Efficiency | N/A (manual) | 1,000 tests in <30 minutes | End of MVP | Measure T&S execution time for large campaigns (5 concurrent limit) |
 
-**Primary metric for solution review:** Time to test a voice agent change — the most tangible improvement for the target audience and the clearest proof the framework works.
+**Primary metric for solution review:** Time to test — most tangible improvement, clearest proof MVP works.
 
-**Guardrail:** False negative rate — the framework must not give false confidence by passing conversations a human would fail.
+**What's NOT measured in MVP:**
+- ❌ Score consistency (no custom scoring yet)
+- ❌ Human eval throughput (no `/baseline` yet)
+- ❌ False negative rate (no human comparison yet)
+- ❌ Defect rate (no production baseline yet)
+
+---
+
+### Phase 2 Success Metrics (contingent on MVP success)
+
+| Metric | Category | Baseline | Target | By when | How measured |
+|---|---|---|---|---|---|
+| Score consistency (run-to-run) | Reliability | Determined empirically during build | ≥0.90 verdict agreement | During Phase 2 build | Same recordings → same scorer N times → measure verdict variance (G-11) |
+| Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | During Phase 2 build | Measure time per conversation in `/baseline` sessions |
+| **Guardrail:** False negatives | Quality | Qualitative (Julian: voice issues escape manual) | ≤5% false negative rate | Post-Phase 2 | Framework scores run → human reviews sample → (pass ∩ human-fail) / total human-fail |
+| Conversation defect rate | Quality | TBD (human eval baseline) | Trend downward across iterations | Ongoing Phase 2+ | Flagged defect turns / total turns, tracked per agent version |
+
+**Phase 2 primary metric:** False negative rate — custom scoring must not give false confidence.
 
 ## 6 · Risks and dependencies  ✅
 
@@ -124,85 +153,155 @@ The framework uses AI models in two roles: the simulated caller agent and the LL
 
 | Dependency | Owner | Status | Impact if late |
 |---|---|---|---|
-| Real Connect test instance with Contact Lens enabled, deployed agent, phone number, and recent traffic | Julian / Pod | ✅ Available — Julian's ACXD "Any Company Insurance" environment (~1 hr setup). Collectors confirmed compatible with ACXD artifacts (G-09) | Low risk — environment available. Verify Contact Lens is enabled during setup |
-| Gemini API access for audio evaluation (G-13) | Pod | ✅ Capability validated — spike completed Dec 2026. API access to be secured before build | Gemini successfully evaluated tone, pronunciation, and language from audio (spike: identified "frustrated" tone with elevated pitch, English/Spanish code-switching, scored across dimensions). The cross-cloud dependency is narrow (one assertion type). API access is straightforward |
-| Bedrock API access with pinned model IDs | Pod | Available via Slalom AWS account | Low risk — standard access |
-| Transport spike (G-16) completed before `/generate` build | Adrian | Open | Blocks the largest build phase (10–15 days). Must resolve before January |
-| Early adopter identified (G-10) | Jamie / Jake | Open | Affects who we validate with. MVP can proceed without it but validation feedback loop is weaker |
-| Developer portal decision (G-18) | Pod + Jamie/Jake | Open — before solution review | Affects MVP scope: skills-only vs. skills + local portal |
+| Julian's ACXD "Any Company Insurance" test environment | Julian / Pod | ✅ Available (~1 hr setup) | Low risk — environment confirmed available |
+| AWS SDK access for T&S APIs | Pod | ⚠️ **Spike 1 required** (this week) | **HIGH RISK** — Blocks MVP if unavailable. Fallback: manual test case import (8-10 days vs 6-7) |
+| T&S produces S3 recordings (Phase 2) | Pod | ⚠️ **Spike 1 validates** | **DETERMINES PHASE 2** — If no recordings, Phase 2 audio scoring blocked (pivot to text-only) |
+| Nova Sonic audio quality capability (Phase 2) | Pod | ⚠️ **Spike 2 required** (Jan) | **DETERMINES PHASE 2** — If inadequate, fallback to 11 Labs or text-only custom scoring |
+| Bedrock API access with pinned model IDs | Pod | ✅ Available via Slalom AWS account | Low risk — standard access |
+| Early adopter identified (G-10) | Jamie / Jake | Open | Affects external validation. Julian's ACXD lab sufficient for MVP |
 
-**Risks**
+**Risks (Updated Dec 2026)**
 
 | Risk | Likelihood | Impact | Mitigation | Gap |
 |---|---|---|---|---|
-| ✅ Gemini can't reliably evaluate voice quality from audio — scores are inconsistent or miss subtle pronunciation/timing defects | ~~Medium~~ **Low** | ~~High~~ **Low** — **Spike validated (Dec 2026):** Gemini successfully identified tone, pronunciation, language (code-switching), and scored across dimensions | Spike completed: Gemini identified "frustrated" tone with elevated pitch and sharp articulation, English/Spanish code-switching, pronunciation issues, and scored (pronunciation: 5, tone: 4, pace: 4, clarity: 5). Adrian's prior work confirmed language accuracy. **Risk de-risked.** | ~~Riskiest assumption~~ **Validated** (G-13) |
-| PII leaks into the dataset despite redaction gate | Low | High — compliance incident | Layered redaction (Contact Lens + Comprehend fallback), gate policy (failed redaction = excluded artifact), manual audit of redacted output during `/build` validation | NFR-1 |
-| Transport spike reveals no option works well for simulated calls | Low | High — `/generate` architecture needs rethinking | Three options post re:Invent: Chime PSTN (if account has access — closed to new customers Oct 2026), WebRTC, or Connect Testing & Simulation APIs. Text API fast lane as fallback; defer full voice calls to Phase 2 if needed | G-16 |
-| Score consistency (G-11) floor is too low for trust | Medium | Medium — framework produces results but teams don't trust them | Tuning target during build; multiple levers (temperature, prompt structure, few-shot selection). If floor is unacceptable for one assertion type, that type falls back to human-only scoring | G-11 |
-| Connect test environment not available in time for January build start | Low | High — blocks all validation work | ✅ Julian's ACXD environment available (~1 hr setup). Hotel workshop CloudFormation as additional backup | — |
-| Part-time capacity (10 hrs/week) stretches the timeline beyond stakeholder patience | Medium | Medium — scope must be aggressive on cuts | MVP/Phase 2 split already designed; cut to 4 skills if needed | — |
+| ✅ ~~Transport complexity~~ | **ELIMINATED** | — | T&S provides synthetic customer and test execution. No custom transport needed | ~~G-16~~ **RESOLVED** |
+| ✅ ~~Gemini audio evaluation~~ | **VALIDATED** | **REVERSED** | Gemini works (Dec spike validated) but AWS constraint makes it unusable. Nova Sonic in Phase 2 | ~~G-13~~ **RESOLVED** |
+| **NEW: T&S SDK not programmatically accessible** | **Medium** | **High** — Blocks MVP | **Spike 1 (this week):** Validate `@aws-sdk/client-connect` has test case APIs. **Fallback:** Manual test case import (slower MVP, 8-10 days) | **G-20** |
+| **NEW: T&S doesn't produce S3 recordings** | **Medium** | **High** (Phase 2) | **Spike 1 validates.** If no recordings → Phase 2 pivots to text-only custom scoring (7-9 days vs 9-11) | **G-21** |
+| **NEW: Nova Sonic audio quality inadequate** | **Medium** | **High** (Phase 2) | **Spike 2 (Jan):** Test on 10-20 recordings with known defects. **Fallback:** 11 Labs (AWS partner) or text-only scoring | **G-22** |
+| Part-time capacity stretches timeline | Low | Medium | MVP = 6-7 days (18-22% of capacity). Huge buffer for unknowns | — |
+| Connect test environment unavailable | Low | High | ✅ Julian's ACXD environment confirmed available | — |
 
 ## 7 · MVP scope and open questions  ✅
 
 **Capacity:** 2 builders × 5 hrs/wk × 26 wks (Jan–June) = **260 hrs**
 
-**Must-have estimate (from build estimates, targeted at Julian's ACXD flow):**
-- Full scope: ~26–34 validation days × 8 hrs = ~208–272 hrs — fits capacity  
-- MVP (4 skills): ~14–17 validation days × 8 hrs = ~112–136 hrs (~43–52% of capacity)
-- Full scope now fits within capacity. Significant buffer for unexpected issues.
+**Updated estimates (T&S-based, Dec 2026):**
 
-**In MVP** (4 skills — score existing recordings, validated against Julian's "Any Company Insurance" ACXD flow):
-| ID | What | Validation days |
+### MVP (Phase 1): T&S Orchestration Layer — 6-7 validation days
+
+| Component | Validation days | What we validate |
 |---|---|---|
-| FR-1, FR-2, FR-3 | `/build` — collectors, merge, PII redaction gate, snapshot, partitioning | 3–4 |
-| FR-4 | `/baseline` — human reviewer scoring flow | 1 |
-| FR-5, FR-6, NFR-3 | `/run` — hybrid scoring, calibration, consistency tuning (spike required prompt iteration) | 6–8 |
-| FR-7 | `/report` — HTML reports, three views | 3 |
-| | Integration | 1 |
-| | **MVP total** | **~14–17 days → ~112–136 hrs** |
+| Terraform module | 1 day | spec.json output in T&S format; scenario explosion (1 → N test cases); change-aware selection |
+| `/test-generate` skill | 2-3 days | AWS SDK integration (`CreateTestCaseCommand`, `StartTestExecutionCommand`); batch orchestration (5 concurrent); campaign tracking |
+| `/test-report` skill | 2 days | Fetch T&S results via SDK; aggregate by scenario; run-to-run comparison; HTML generation |
+| Integration | 1 day | End-to-end: Terraform → `/test-generate` → T&S → `/test-report` on Julian's ACXD agent |
+| **MVP total** | **6-7 days** | **~48-56 hrs (18-22% of capacity)** |
 
-**Later (Phase 2)** — generate and score new calls:
-| What | Validation days | Why later |
+**What T&S provides (100% reliance):**
+- ✅ Synthetic customer (AI caller)
+- ✅ Test execution orchestration (5 concurrent)
+- ✅ Expected outcome evaluation (functional correctness)
+- ✅ Result storage (30+ days)
+
+**What we add:**
+- ✅ Volume at scale (1 Terraform scenario → 1,000+ T&S tests)
+- ✅ IaC integration (tests versioned with agent)
+- ✅ Change-aware selection (run only affected scenarios)
+- ✅ Unified reporting (aggregate 1,000+ results, run-to-run deltas)
+
+---
+
+### Phase 2: Custom Voice Quality Scoring — 9-11 validation days
+
+**Contingent on:** MVP success + Spike 2 validation (Nova Sonic audio quality)
+
+| Component | Validation days | What we add |
 |---|---|---|
-| FR-8 (Terraform module) | 1 | Useful but not required — MVP can read a hand-written spec.json |
-| FR-9 (`/sync` — timing profiles) | 3–4 | Only needed for `/generate` |
-| FR-10, FR-11, FR-12 (`/generate` — voice caller) | 7–10 | Largest phase; needs transport spike (G-16) resolved; MVP proves scoring works first |
-| FR-13 (change-aware test selection) | — | Nice-to-have, depends on Terraform module |
-| FR-14 (scenario mining from golden dataset) | — | Nice-to-have |
-| FR-15 (developer portal) | — | Deferred — skills only for MVP (G-18, Julian validated Dec 2026) |
-| | **Phase 2 total: ~12–17 days** | |
+| `/build` skill | 3-4 days | Production data collection (S3/CloudWatch); PII redaction gate; golden dataset partitioning |
+| `/baseline` skill | 1 day | Human eval UI (CLI-driven); per-turn defect scoring; calibration examples |
+| Enhanced `/run` skill | 4-5 days | Nova Sonic audio scoring + Bedrock text assertions; rubric-driven dimensions; calibration-driven few-shot |
+| Advanced `/test-report` | 1 day | Human vs automated comparison view; custom rubric score deltas |
+| **Phase 2 total** | **9-11 days** | **~72-88 hrs (28-34% of capacity)** |
 
-**Out:**
-- Non-Connect platforms (Genesys, Twilio) — future extension
-- CI/CD integration — future extension
-- Hosted portal deployment — future extension
+**Full scope total:** 15-18 days (~120-144 hrs, 46-55% of capacity)
+
+**Remaining capacity:** 54-45% for iteration, early adopter feedback, unknowns
+
+---
+
+**Out of scope:**
+- Non-ACXD Connect agents (MVP) — Phase 3+
+- Non-Connect platforms (Genesys, Twilio) — Phase 3+
+- CI/CD integration — Phase 4+
+- Hosted portal deployment — Phase 2+
 - Production monitoring / alerting — not in scope
 
-**MVP demo / definition of done:**
-Run `/build` on a real Connect environment → human scores calibration cases via `/baseline` → `/run` scores the eval set using Gemini (audio) + Bedrock (text) with calibration few-shot examples → `/report` shows pass rates, failing assertions with explanations, and human vs. automated agreement. The demo shows: "here's a conversation where the agent mispronounced an account number — the human caught it, and so did the framework."
+---
 
-**Open questions**
-- [ ] Who are the early adopters? — Owner: Jamie (G-10)
-- [ ] Transport: Chime PSTN (if account has access), WebRTC, or Connect Testing & Simulation APIs? — Owner: Adrian (G-16)
-- [x] ~~Can Nova Sonic 2.5 evaluate voice quality from audio, eliminating Gemini dependency?~~ No — it's a conversational model, not an evaluation model. Gemini confirmed as audio scorer (G-13, Dec 2026)
-- [x] ~~Developer portal in MVP (local only) or skills only?~~ Skills only for MVP. Julian validated: "terminal is fine, it will be useful." Portal deferred to Phase 2. (G-18, Dec 2026)
+**MVP demo / definition of done:**
+
+Run `/test-generate` on Julian's ACXD "Any Company Insurance" agent:
+1. **Terraform:** 1 scenario (`deductible_inquiry`) × 3 personas × 20 variations = **60 test cases** defined in HCL
+2. **`/test-generate`:** Scenario explosion → AWS SDK creates 60 T&S test cases → T&S executes → track campaign
+3. **T&S execution:** Synthetic customer conversations complete in ~15 minutes (5 concurrent, ~3 min/test)
+4. **`/test-report`:** Fetch T&S results → aggregate by scenario/persona → HTML report with:
+   - Overall: 57/60 PASSED (95%)
+   - By persona: calm 20/20, frustrated 18/20, confused 19/20
+   - Failing scenarios with T&S explanations
+   - Run-to-run comparison (before/after agent change)
+
+**Demo shows:** Agent change tested in minutes (60 T&S tests), functional correctness validated, clear insights on which personas/scenarios failed and why.
+
+---
+
+**Open questions (Updated Dec 2026)**
+
+- [x] ~~Transport spike (G-16)?~~ **RESOLVED:** Use T&S. No custom transport needed.
+- [x] ~~Developer portal in MVP (G-18)?~~ **CLOSED:** Skills-only for MVP. Portal deferred to Phase 2.
+- [x] ~~Gemini audio evaluation (G-13)?~~ **VALIDATED BUT REVERSED:** Gemini works (spike confirmed) but AWS constraint makes it unusable. Nova Sonic in Phase 2.
+- [ ] **T&S SDK programmatic access (G-20)?** — **BLOCKS MVP** — Spike 1 this week (Adrian + Daniel, 4-6 hrs)
+- [ ] **T&S output format (G-21)?** — **DETERMINES PHASE 2** — Does T&S produce S3 recordings? (Part of Spike 1)
+- [ ] **Nova Sonic audio quality (G-22)?** — **DETERMINES PHASE 2** — Spike 2 in January (Adrian, 1-2 days)
+- [ ] **Early adopters (G-10)?** — Owner: Jamie. Julian's ACXD lab sufficient for MVP validation.
 
 ## Solution review readiness
 
-- [x] Problem, why now and UVP are consistent across Steps 1, 2 and 4
-- [x] Goals, metrics and dependencies fit the accelerator profile (customer-efficiency, no partner content)
-- [x] Non-goals are written down, not implied
-- [x] Must-haves are split from nice-to-haves
-- [x] Every requirement traces to the problem or a canvas block and has a verification
-- [x] Success metrics have baseline/target/date or a dated measurement plan
-- [x] MVP fits capacity (math shown) and ends in a demo
-- [x] Open questions have an owner; ⚠️ riskiest assumption has a de-risk plan
-- [x] Requirements are consistent with the Step 3 architecture
-- [x] Gaps log: G-18 closed (skills-only for MVP, Julian validated Dec 2026). G-10 still open — need Jamie/Jake follow-up for external early adopter
+**Updated Dec 21, 2026 — T&S Pivot**
 
-**Readiness: Ready with gap (1)**
+- [x] Problem, why now and UVP updated for T&S orchestration layer approach
+- [x] Goals split MVP (volume orchestration) vs Phase 2 (custom audio scoring)
+- [x] Non-goals updated: T&S-only scoring for MVP, ACXD-specific, no custom transport
+- [x] Requirements clearly split: MVP (FR-8, FR-10, FR-11, FR-7a/b) vs Phase 2 (FR-1-6, FR-7c)
+- [x] Success metrics split per phase: MVP (time, volume, coverage) vs Phase 2 (consistency, false negatives)
+- [x] MVP fits capacity: 6-7 days = 18-22% of capacity (huge buffer for unknowns)
+- [x] MVP demo defined: 60 T&S tests executed on Julian's ACXD agent, functional correctness validated in minutes
+- [x] Dependencies updated: T&S SDK (Spike 1), Nova Sonic (Spike 2), Julian's ACXD environment (available)
+- [x] Risks updated: transport eliminated, Gemini validated but reversed, new T&S spikes identified
+- [x] Architecture consistent with PRD: T&S orchestration layer (MVP) + custom scoring (Phase 2)
 
-Top 3 to close before the solution review:
-1. ~~**G-18 (developer portal)**~~ ✅ Closed — skills-only for MVP (Julian validated Dec 2026).
-2. **G-10 (early adopters)** — identify who validates the MVP. Julian's ACXD lab projects available as internal target; Jamie/Jake to confirm external early adopter.
-3. **Riskiest assumption** — Gemini audio evaluation spike: test on 20 recordings with known defects. Must complete before build starts in January. Julian's ACXD environment provides real recordings for the spike. Nova Sonic 2.5 ruled out (conversational model, not evaluative).
+**Readiness: Ready pending Spike 1** ⚠️
+
+**Critical path before solution review:**
+
+1. **Execute Spike 1: T&S SDK & Output Format** ⚠️ **BLOCKING**
+   - **Owner:** Adrian + Daniel
+   - **Timeline:** This week (before Dec 25)
+   - **Effort:** 4-6 hours
+   - **Questions:**
+     - Does `@aws-sdk/client-connect` have test case APIs?
+     - Can we create/execute/fetch results programmatically?
+     - What output format? (S3 recordings or JSON only?)
+     - Rate limits? (Can we scale to 1,000+ tests?)
+   - **Impact:** If SDK works → MVP proceeds as designed (6-7 days). If limited → adjust scope or fallback to manual import (8-10 days).
+
+2. **Update remaining deliverables:**
+   - ✅ Architecture (03-architecture.md) — COMPLETE
+   - ✅ PRD (03-prd.md) — COMPLETE (this document)
+   - [ ] Build estimates v3 (create new file) — Priority 2
+   - [ ] Gaps log updates — Priority 2
+
+3. **Prepare solution review presentation:**
+   - MVP scope: T&S orchestration, 6-7 days, 73% effort reduction
+   - Spike 1 findings: SDK works? Output format?
+   - Phase 2 contingent on Spike 2 (audio scoring validation)
+   - Extensibility strategy: T&S is configuration, designed for multi-platform
+
+**Open gaps:**
+
+- [ ] **G-20 (T&S SDK)** — **BLOCKS MVP** — Spike 1 this week validates programmatic access
+- [ ] **G-21 (T&S output format)** — **DETERMINES PHASE 2** — Part of Spike 1
+- [ ] **G-22 (Nova Sonic audio)** — **DETERMINES PHASE 2** — Spike 2 in January
+- [x] ~~G-10 (early adopters)~~ — **LOW PRIORITY** — Julian's ACXD lab sufficient for MVP; external adopter nice-to-have
+- [x] ~~G-16 (transport)~~ — **RESOLVED:** Use T&S
+- [x] ~~G-18 (developer portal)~~ — **CLOSED:** Skills-only for MVP
