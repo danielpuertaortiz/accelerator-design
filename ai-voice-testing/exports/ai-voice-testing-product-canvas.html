@@ -38,130 +38,109 @@
 <main class="wrap">
   <header>
     <div><div class="eyebrow">Product canvas · Step 2 of 5</div><h1>AI Voice Testing</h1></div>
-    <div class="meta"><div><b>Pod:</b> Daniel Puerta, Adrian Gutierrez Rodriguez</div><div><b>Updated:</b> 2026-12-15 · <b>Status:</b> Ready for PRD</div></div>
+    <div class="meta"><div><b>Pod:</b> Daniel Puerta, Adrian Gutierrez Rodriguez</div><div><b>Updated:</b> 2026-12-23 · <b>Status:</b> ready-for-review</div></div>
   </header>
-  <div class="uvp-bar">Automated voice agent testing that <span>hears what chat tests can't</span> — catch pronunciation, timing, and conversational defects at 10× the volume before customers do.</div>
+  <div class="uvp-bar">AI-driven test specification generation with <span>voice quality scoring</span> for ACXD agents — LLM generates complete test specs (scenarios + rubric + calibration), executes 1,000+ tests via AWS Testing & Simulation, and catches voice quality defects (pronunciation, tone, cadence) that manual testing and T&S functional evaluation miss.</div>
   <section class="grid">
-
-    <!-- PROBLEM (tall, col 1-2) -->
     <article class="b tall">
       <h3>Problem</h3>
       <ul>
-        <li><strong>Human bottleneck on voice evaluation</strong> — every voice response must be heard by a person; caps test volume at a handful of calls per change</li>
-        <li><strong>Chat tests miss voice defects</strong> — text-based alternatives look fine on screen but miss pronunciation, timing, cadence, tone</li>
-        <li><strong>Edge cases go untested</strong> — human-on-call requirement leaves adversarial scenarios uncovered until production</li>
+        <li><b>Human bottleneck on voice evaluation</b> — Every voice response must be heard by a person. Julian's team makes up to 100 manual calls per change; hours to days per cycle.</li>
+        <li><b>Manual test creation is slow</b> — Each test requires a human to place a call. Teams can only cover a handful of scenarios, leaving edge cases untested.</li>
+        <li><b>Edge and adversarial cases go untested</b> — Can't cover long tail scenarios (accent variations, interruptions, ambiguous intents) until production.</li>
       </ul>
       <div class="sub">Solved today by</div>
-      <p>Manual phone calls, Connect chat tester (text only), post-hoc transcript/log review, CloudWatch + LLM via Miro, early DeepEval adoption (not voice-native)</p>
+      <p>Manual phone calls (up to 100 per change), ACXD Testing & Simulation (flow correctness only, not audio quality), post-hoc transcript review, CloudWatch logs pasted into LLMs via Miro.</p>
     </article>
-
-    <!-- SOLUTION (col 3-4) -->
     <article class="b">
       <h3>Solution</h3>
       <ul>
-        <li><strong>Scenario generator</strong> — from Connect flow definitions, transcripts, KB content</li>
-        <li><strong>Eval runner</strong> — direct API calls; Gemini for audio, Bedrock for text</li>
-        <li><strong>Voice quality scorer</strong> — Gemini API on audio for pronunciation, cadence, tone, timing</li>
-        <li><strong>Scorecard &amp; reporting</strong> — unified pass/fail dashboard with regression tracking</li>
-        <li><strong>Human eval UI</strong> — per-turn defect flagging on transcriptions; baselines + calibration</li>
+        <li><b>/rubric-generation</b> — LLM analyzes ACXD agent and generates complete spec.json (scenarios + rubric + synthetic calibration)</li>
+        <li><b>/test-generate</b> — Scenario explosion (1 → 1,000+ tests) via T&S SDK</li>
+        <li><b>/run</b> — Voice quality scoring (Nova Sonic audio + Bedrock text) using rubric from spec.json</li>
+        <li><b>/test-report</b> — Combined T&S functional + voice quality scores, run-to-run comparison</li>
       </ul>
     </article>
-
-    <!-- UVP (tall, col 5-6) -->
     <article class="b tall uvp">
       <h3>Unique value proposition</h3>
-      <p>One automated framework to generate, execute, and score voice agent tests at scale — so teams catch pronunciation, timing, and conversational defects before customers hear them.</p>
+      <p>AI-driven ACXD test specification generation with voice quality scoring — LLM analyzes your agent and generates complete test specs, executes 1,000+ tests via T&S, and catches pronunciation, tone, and cadence defects that T&S functional evaluation misses.</p>
       <div class="sub">Customer</div>
-      <p>Ship voice agents with confidence. Cover edge cases manual testing misses. Catch regressions before callers hear them.</p>
+      <p>Ship ACXD agents with confidence. AI generates test specs automatically. Cover adversarial cases at scale (100 manual calls → 1,000+ automated). Catch voice quality defects T&S misses — differentiated value.</p>
       <div class="sub">Slalom</div>
-      <p>Faster delivery on Connect engagements + differentiated offering competitors don't have. Win-rate lever for pursuits.</p>
+      <p>Differentiated offering for Connect pursuits. Faster delivery (AI-driven spec generation + voice quality scoring). Higher quality (catch voice nuances manual testing misses).</p>
+      <div class="sub">AWS</div>
+      <p>Showcases ACXD's Testing & Simulation + Nova Sonic voice quality scoring. Addresses confirmed pain point. 100% AWS-native solution.</p>
     </article>
-
-    <!-- DIFFERENTIATION (col 7-8) -->
     <article class="b">
       <h3>Differentiation</h3>
       <ul>
-        <li><strong>Voice-native evaluation</strong> — evaluates real audio, not just text</li>
-        <li><strong>End-to-end orchestration</strong> — scenario generation → execution → scoring → reporting</li>
-        <li><strong>Platform-extensible</strong> — Connect first; adapters for Genesys, Twilio later</li>
-        <li><strong>Human-calibrated scoring</strong> — eval UI produces ongoing baselines</li>
-        <li><strong>Slalom delivery moat</strong> — expertise accumulates in the framework design, not shared data</li>
+        <li><b>Voice quality scoring in MVP</b> — Catches pronunciation, tone, cadence defects T&S misses. This is the differentiated value.</li>
+        <li><b>AI-driven specification generation</b> — One command → complete testing specification. Eliminates manual spec authoring.</li>
+        <li><b>End-to-end AI workflow</b> — /rubric-generation → /test-generate → /run → /test-report. Fully automated from specification to scoring.</li>
+        <li><b>AWS-native scoring</b> — 100% Bedrock (Nova Sonic + Claude). MVP uses synthetic calibration (~80% target); Phase 2 improves to 90%+ via human calibration.</li>
       </ul>
     </article>
-
-    <!-- CUSTOMER SEGMENTS (tall, col 9-10) -->
     <article class="b tall">
       <h3>Customer segments</h3>
-      <p><strong>Users:</strong> Dev leads and engineers building voice agents in Amazon Connect</p>
-      <p><strong>Buyers:</strong> Engineering managers and contact center leaders at enterprises</p>
-      <p><strong>Beneficiaries:</strong> Customer teams (release confidence), Slalom (delivery speed + win rate)</p>
+      <p><b>Users:</b> Dev leads and engineers who build voice agents in Amazon Connect — configure instructions, actions, knowledge bases, guardrails.</p>
+      <p><b>Buyers / sponsors:</b> Engineering managers and contact center leaders at enterprises deploying AI voice agents.</p>
+      <p><b>Beneficiaries:</b> Customer (enterprise teams), Slalom (delivery teams), AWS (Connect team and field).</p>
       <div class="sub">Early adopters</div>
-      <p>TBD <span class="tag">G-10</span> — Julian's Connect practice team, an active Slalom engagement, or a customer team post-launch</p>
+      <p>Julian's Connect practice team at Slalom, an active Slalom Connect delivery engagement, or a customer team that just shipped a voice agent. <span class="tag">G-10</span></p>
     </article>
-
-    <!-- KEY METRICS (col 3-4) -->
     <article class="b">
       <h3>Key metrics</h3>
       <ul>
-        <li><strong>Test volume:</strong> 10× manual <span class="tag">G-03</span></li>
-        <li><strong>Cycle time:</strong> 80% reduction <span class="tag">G-04</span></li>
-        <li><strong>Edge coverage:</strong> 50+ scenarios/agent</li>
-        <li><strong>Score consistency:</strong> ≥0.90 run-to-run <span class="tag">G-11</span></li>
-        <li><strong>Defect rate:</strong> flagged turns / total turns, trending down</li>
-        <li><strong>False negatives:</strong> ≤5% (post-MVP)</li>
+        <li><b>Test scenarios generated:</b> 100 manual calls/change → 1,000+ T&S tests (adoption)</li>
+        <li><b>Time to test:</b> Hours/days → Minutes per change, 80%+ reduction (efficiency)</li>
+        <li><b>Edge case coverage:</b> Near zero → 50+ adversarial/edge scenarios (quality)</li>
+        <li><b>Voice quality defects caught:</b> Demonstrate scoring catches pronunciation/tone/cadence defects T&S misses (differentiated value) <span class="tag">G-14</span></li>
       </ul>
     </article>
-
-    <!-- COMPETITIVE LANDSCAPE (col 7-8) -->
     <article class="b">
       <h3>Competitive landscape</h3>
       <ul>
-        <li><strong>Manual phone testing</strong> — doesn't scale</li>
-        <li><strong>Connect chat tester</strong> — text only</li>
-        <li><strong>DeepEval</strong> — not voice-native</li>
-        <li><strong>AgentCore evals</strong> — no voice support</li>
-        <li><strong>CX Designer</strong> — limited, platform-tied</li>
+        <li><b>Manual phone testing</b> — Doesn't scale (up to 100 calls/change, hours to days)</li>
+        <li><b>Connect Testing & Simulation</b> — Flow correctness only, no voice quality scoring. <i>Used by our framework as transport layer.</i></li>
+        <li><b>DeepEval</b> — Not voice-native, evaluates text only</li>
+        <li><b>Connect chat test tool</b> — Text only, misses all voice-specific defects</li>
       </ul>
-      <p style="margin-top:8px;font-size:12px;color:var(--dg)">Positioning: orchestration layer that consumes these tools, not a competitor</p>
+      <p><b>Positioning:</b> We extend T&S with AI-driven specification generation and voice quality scoring.</p>
     </article>
-
-    <!-- LEVEL OF EFFORT (wide, col 1-5) -->
     <article class="b wide">
       <h3>Level of effort</h3>
-      <p><strong>MVP: ~14–17 validation days</strong> (with AI coding tools) · 2 builders × ~5 hrs/week = <strong>2–3 months calendar</strong></p>
-      <ul>
-        <li>/build: 3–4 days · /run: 6–8 days · /baseline: 1 day · /report: 3 days · Integration: 1–2 days</li>
-        <li><strong>Full scope:</strong> ~26–34 validation days (~208–272 hrs vs. 260 hrs available = fits)</li>
-        <li><strong>Run costs:</strong> Gemini API (audio eval ~$3 per 100 cases), Bedrock API (text assertions), voice caller calls (largest variable cost)</li>
-        <li><strong>Support:</strong> Pod (Daniel + Adrian) through MVP; handoff plan TBD</li>
-      </ul>
+      <p><b>MVP build:</b> 9–12 validation days (~72–96 hrs, 28–37% capacity). Voice Quality MVP: AI-driven spec generation + T&S orchestration + voice quality scoring (Nova Sonic + Bedrock).</p>
+      <p><b>Critical spikes (BLOCK MVP):</b> <span class="tag">G-20</span> T&S SDK programmatic access, <span class="tag">G-21</span> T&S produces S3 recordings (required for voice quality), <span class="tag">G-22</span> Nova Sonic 80%+ accuracy. If either fails → revert to v3 T&S-only MVP (6-7 days, no voice quality).</p>
+      <p><b>Capacity:</b> 2 builders × 5 hrs/wk × 26 wks = 260 hrs available. MVP: ~2–2.5 months. Full scope (MVP + Phase 2): 15–20 days = ~3–4 months. <b>Healthy buffer: 63–54% remaining.</b></p>
+      <p><b>Run costs:</b> T&S execution (included in Connect), Nova Sonic audio scoring (~$2–5 per 100 tests), Bedrock text assertions (low single-digit per 100).</p>
+      <p><b>Support:</b> Pod (Daniel + Adrian) through MVP. Handoff plan TBD for Slalom-wide adoption.</p>
     </article>
-
-    <!-- GTM STRATEGY (wide, col 6-10) -->
     <article class="b wide">
       <h3>GTM strategy</h3>
-      <p><strong>Route:</strong> Slalom delivery engagements → embedded in Connect projects as a testing accelerator</p>
+      <p><b>Route to market:</b> Slalom delivery engagements → embedded in Connect projects as testing accelerator. Not standalone product.</p>
       <ul>
-        <li><strong>Phase 1:</strong> Pod builds MVP; validate with Julian's team or active engagement</li>
-        <li><strong>Phase 2:</strong> Package as reusable accelerator for all Slalom Connect teams</li>
-        <li><strong>Phase 3:</strong> Differentiated capability in Connect proposals — win-rate lever</li>
+        <li><b>Phase 1 (internal):</b> Pod builds MVP, validate with Julian's team or active Connect engagement</li>
+        <li><b>Phase 2 (Slalom-wide):</b> Package as reusable accelerator for all Connect delivery teams. Shortens timelines → more projects per quarter</li>
+        <li><b>Phase 3 (customer-facing):</b> Differentiated capability in Connect proposals. "Automated voice agent testing included" as win-rate lever</li>
       </ul>
-      <p><strong>Value levers:</strong> Delivery efficiency (10× test volume) · Win rate (competitors don't have this) · Reusability across engagements</p>
+      <p><b>Value levers:</b> Delivery efficiency (reduce testing time by order of magnitude), win rate (differentiated testing capability), reusability (same framework across engagements).</p>
+      <p><b>Pricing model:</b> No direct pricing for MVP. Value captured through faster delivery (more projects) and higher win rate. Future: potential AWS Marketplace listing or customer licensing.</p>
     </article>
-
   </section>
   <footer>
     <div class="card">
       <h4>Riskiest assumption &amp; top open gaps</h4>
-      <p><strong>✅ Can Google Gemini reliably evaluate voice quality from audio?</strong> VALIDATED — Spike confirmed Gemini successfully identifies tone (frustrated with elevated pitch/sharp articulation), pronunciation issues, language (English/Spanish code-switching), and scores across multiple dimensions. Prompt iteration required to tune consistency.</p>
-      <p style="margin-top:8px;font-size:12px;color:var(--dg)"><strong>Open gaps:</strong> G-03 (manual test volume baseline) · G-04 (manual cycle time baseline) · G-10 (early adopters) · G-11 (run-to-run consistency tolerance)</p>
+      <p><b>⚠️ Both Spike 1 (T&S SDK + recordings) AND Spike 2 (Nova Sonic audio quality) BLOCK MVP.</b></p>
+      <p>Voice quality MVP depends on: (1) programmatic T&S SDK access, (2) T&S producing S3 recordings for voice quality scoring, and (3) Nova Sonic achieving 80%+ accuracy on pronunciation/tone/cadence detection.</p>
+      <p><b>Impact:</b> Both spikes pass → Voice Quality MVP proceeds (9–12 days, differentiated value). Spike 1 or 2 fails → <b>Revert to v3 T&S-only MVP</b> (6–7 days, commodity value: volume orchestration only, no voice quality).</p>
+      <p><b>Top open gaps:</b> <span class="tag">G-10</span> Early adopters (Jamie/Jake), <span class="tag">G-20</span> T&S SDK access (Spike 1 this week), <span class="tag">G-21</span> T&S recordings (Spike 1), <span class="tag">G-22</span> Nova Sonic audio quality (Spike 2 before build starts)</p>
     </div>
     <div class="card">
       <h4>Evidence</h4>
       <div class="counts">
-        <div><b>8</b>Validated</div>
-        <div><b>4</b>Assumed</div>
-        <div><b>4</b>Open gaps</div>
+        <div><b>9</b>Validated</div>
+        <div><b>5</b>Assumed</div>
+        <div><b>3</b>Open gaps</div>
       </div>
     </div>
   </footer>

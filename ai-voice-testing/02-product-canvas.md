@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 2 of 5
 status: ready-for-review
-updated: 2026-12-15
+updated: 2026-12-23
 evidence: { validated: 9, assumed: 5, gaps: 3 }
 profile:
   value_play: customer-efficiency
@@ -15,7 +15,7 @@ profile:
 
 # Product Canvas — AI Voice Testing
 
-> **UVP:** One automated framework to generate, execute, and score ACXD voice agent tests at scale — so teams run 1,000+ test scenarios per change in minutes instead of 100 manual calls taking hours to days.
+> **UVP:** AI-driven test specification generation with voice quality scoring for ACXD agents — LLM generates complete test specs (scenarios + rubric + calibration), executes 1,000+ tests via AWS Testing & Simulation, and catches voice quality defects (pronunciation, tone, cadence) that manual testing and T&S functional evaluation miss.
 
 | Block | Status |
 |---|---|
@@ -40,41 +40,44 @@ profile:
 
 **Early adopters:** [TBD — G-10] Candidates: Julian's Connect practice team at Slalom, an active Slalom Connect delivery engagement, or a customer team that just shipped a voice agent and felt the testing pain. Jamie/Jake to identify.
 
-## 3 · Unique value proposition  🟢 Drafted — updated Dec 21
-**One line:** Automated ACXD voice agent testing that generates and executes 1,000+ test scenarios in minutes — catch conversational defects and regressions before customers do.
+## 3 · Unique value proposition  🟢 Drafted — updated Dec 23
+**One line:** AI-driven ACXD test specification generation with voice quality scoring — LLM analyzes your agent and generates complete test specs (scenarios + rubric + calibration), executes 1,000+ tests via T&S, and catches pronunciation, tone, and cadence defects that T&S functional evaluation misses.
 
 **Value by audience:**
-- **Customer:** Ship ACXD agents with confidence. Cover adversarial and edge cases that manual testing misses (100 manual calls → 1,000+ automated scenarios). Catch regressions in minutes, not days.
-- **Slalom:** Faster delivery (automated testing shortens the test cycle on ACXD engagements, so Slalom can take more projects in a high-demand area) + differentiated offering ("we have automated ACXD testing built on AWS-native capabilities" is a win-rate lever for Connect pursuits).
-- **AWS:** Showcases ACXD's Testing & Simulation capability. Addresses a confirmed pain point in ACXD adoption. AWS-native solution (Bedrock, Nova Sonic, Testing & Simulation).
+- **Customer:** Ship ACXD agents with confidence. AI generates test specs automatically (no manual authoring). Cover adversarial and edge cases at scale (100 manual calls → 1,000+ automated scenarios). Catch voice quality defects (pronunciation, tone, cadence) T&S functional evaluation misses — differentiated value beyond commodity volume orchestration.
+- **Slalom:** Differentiated offering for Connect pursuits ("we have automated ACXD voice quality testing built on AWS-native capabilities" is a win-rate lever). Faster delivery (AI-driven spec generation + automated voice quality scoring shortens test cycles). Higher quality (catch voice nuances manual testing misses).
+- **AWS:** Showcases ACXD's Testing & Simulation capability + Nova Sonic voice quality scoring. Addresses a confirmed pain point in ACXD adoption. 100% AWS-native solution (Bedrock, Nova Sonic, Testing & Simulation).
 
-## 4 · Solution  🟢 Drafted — MVP scope adjusted Dec 21
-Core engine with AI-driven test generation and execution. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro). Tests and rubrics are declared as code in Terraform next to the agent they test.
+## 4 · Solution  🟢 Drafted — MVP scope updated Dec 23 (voice quality scoring)
+Core engine with AI-driven test specification generation, execution, and voice quality scoring. Developers reach the engine through skills in AI-assisted dev tools (Claude Code, Kiro). Test specs can optionally be versioned in Terraform next to the agent.
 
-**MVP (T&S orchestration layer):**
+**MVP (AI-driven specification + voice quality scoring):**
 | Problem | Capability that solves it |
 |---|---|
-| Manual test creation is slow and limited | **Test definition as code** (Terraform) — Scenarios, personas, and variations declared in Terraform. One scenario expands into 1,000+ T&S test cases automatically. |
-| Every test requires a human on a phone call | **Test generation** (`/test-generate`) — AWS SDK integration with Testing & Simulation. T&S provides synthetic customer (AI caller) and test execution. We provide scenario explosion and campaign orchestration. |
-| Results are scattered across logs | **Reporting** (`/test-report`) — Fetches T&S results via SDK, aggregates by scenario, generates HTML reports with run-to-run comparison. |
+| Manual test spec authoring is slow | **AI-driven specification generation** (`/rubric-generation`) — LLM analyzes ACXD agent (Terraform code, AWS resources, KB content) and generates complete spec.json with scenarios, rubric dimensions, and synthetic calibration examples in one pass. |
+| Every test requires a human on a phone call | **Test generation** (`/test-generate`) — AWS SDK integration with Testing & Simulation. T&S provides synthetic customer (AI caller) and test execution. We provide scenario explosion (1 scenario → 1,000+ test cases) and campaign orchestration. Reads spec.json from /rubric-generation. |
+| T&S only evaluates functional correctness | **Voice quality scoring** (`/run`) — Nova Sonic (audio — pronunciation, tone, cadence) + Bedrock (text — accuracy, guardrails, KB usage) using rubric and synthetic calibration from spec.json. Catches voice nuances T&S expected outcome evaluation misses. |
+| Results are scattered across logs | **Reporting** (`/test-report`) — Fetches T&S functional results + voice quality scores, aggregates by scenario, generates HTML reports with run-to-run comparison (both T&S functional + voice quality deltas). |
 
 **What T&S provides (100% reliance in MVP):**
 - Synthetic customer (AI-driven caller with persona)
 - Test execution orchestration (5 concurrent, timing handled automatically)
 - Expected outcome evaluation (functional correctness)
+- S3 recordings for voice quality scoring
 
-**What we add:**
+**What we add (MVP):**
+- **AI-driven specification generation** (analyzes agent → produces scenarios + rubric + synthetic calibration)
+- **Voice quality scoring** (pronunciation, tone, cadence, accuracy beyond T&S functional correctness)
 - Volume at scale (1 scenario → 1,000+ tests)
-- IaC integration (tests versioned with agent in Terraform)
-- Change-aware selection (run only affected scenarios)
-- Unified reporting (aggregate 1,000+ results, run-to-run deltas)
+- Optional IaC integration (spec.json can be wrapped in Terraform for versioning — not required)
+- Unified reporting (T&S functional + voice quality scores, run-to-run deltas)
 
-**Phase 2 (custom voice quality scoring):**
+**Phase 2 (refinement via human calibration):**
 | Problem | Capability that solves it |
 |---|---|
-| T&S expected outcome only validates functional correctness | **Enhanced eval runner** (`/run`) — Custom audio quality scoring via Nova Sonic (pronunciation, tone, cadence) + Bedrock (KB usage, guardrails). Rubric-driven multi-dimensional scoring beyond T&S pass/fail. |
-| Need production baseline for comparison | **Data collection** (`/build`) — Collect production ACXD recordings, transcripts, traces; PII redaction; golden dataset for calibration and validation. |
-| Automated scores need human calibration | **Human eval baseline** (`/baseline`) — CLI-driven per-turn defect scoring; produces calibration examples (few-shot for LLM judge) + comparison baselines (90%+ agreement target). |
+| MVP uses synthetic calibration (~80% accuracy) | **Enhanced /run with human calibration** — Replace synthetic calibration examples with human-scored production examples to improve scoring accuracy from ~80% to 90%+. |
+| Need production baseline for comparison | **Data collection** (`/build`) — Collect production ACXD recordings, transcripts, traces; PII redaction; golden dataset for human calibration and validation. |
+| Automated scores need human calibration | **Human eval baseline** (`/baseline`) — CLI-driven per-turn defect scoring; produces human-scored calibration examples (replaces synthetic) + comparison baselines (90%+ agreement target). |
 
 ## 5 · Competitive landscape  🟢 Drafted
 | Alternative | Type | Gap for our segment | Source |
@@ -103,34 +106,38 @@ Core engine with AI-driven test generation and execution. Developers reach the e
 
 **Pricing model:** No direct pricing for MVP. Value captured through faster delivery (more projects) and higher win rate on Connect pursuits. Future: potential AWS Marketplace listing or customer licensing if demand warrants.
 
-## 7 · Level of effort  🟢 Drafted — validation-based estimates, **T&S orchestration MVP** (Dec 21)
+## 7 · Level of effort  🟢 Drafted — validation-based estimates, **Voice Quality MVP** (Dec 23)
 
-With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: does T&S SDK integration work, do scenario explosions create valid test cases, do reports aggregate T&S results correctly.
+With AI coding tools (Claude Code, Kiro), code generation is hours not days. The bottleneck is **validating outputs against real environments**: does /rubric-generation produce quality specs, does T&S SDK integration work, does Nova Sonic voice scoring achieve target accuracy, do reports aggregate correctly.
 
 **Critical spikes** (resolve before build starts):
-- **Spike 1 (this week, BLOCKS MVP):** T&S SDK programmatic access — Can we create/execute/fetch test cases via AWS SDK? Does T&S produce S3 recordings or JSON only? (G-20, G-21)
-- **Spike 2 (Jan, DETERMINES Phase 2):** Nova Sonic audio quality — Can Nova Sonic detect pronunciation/tone/cadence at 80%+ accuracy? If not, 11 Labs alternative or text-only custom scoring? (G-22)
+- **Spike 1 (this week, BLOCKS MVP):** T&S SDK programmatic access + S3 recordings — Can we create/execute/fetch test cases via AWS SDK? **Critical:** Does T&S produce S3 recordings? (Voice quality scoring requires this.) If no recordings → revert to v3 T&S-only MVP. (G-20, G-21)
+- **Spike 2 (before build starts, BLOCKS MVP):** Nova Sonic audio quality — Can Nova Sonic detect pronunciation/tone/cadence at 80%+ accuracy? Test on 10-20 ACXD recordings with known defects. If <80% → try 11 Labs (adds 1-2 days) OR revert to v3 T&S-only MVP (6-7 days). (G-22)
 
-**MVP build — T&S orchestration (validation-based, targeted at Julian's ACXD flow):**
+**MVP build — AI-driven specification + voice quality scoring (validation-based, targeted at Julian's ACXD flow):**
 
 | Phase | Validation days | Main bottleneck |
 |---|---|---|
-| Terraform `voice_eval` module | 1 | spec.json validation against T&S API format |
-| `/test-generate` (T&S SDK integration) | 2–3 | AWS SDK integration, batch orchestration (5 concurrent T&S limit) |
-| `/test-report` (result aggregation) | 2 | Result aggregation, Terraform metadata correlation |
-| Integration and testing | 1 | End-to-end: Terraform → T&S → report |
-| **MVP Total** | **6–7 days** | **~48–56 hrs (18–22% capacity)** |
+| `/rubric-generation` (AI-driven spec generation) | 1–2 | LLM prompt tuning for quality spec.json output (scenarios + rubric + synthetic calibration) |
+| `/test-generate` (T&S SDK integration) | 2–3 | AWS SDK integration, batch orchestration (5 concurrent T&S limit), reads spec.json from /rubric-generation |
+| `/run` (voice quality scoring) | 2–3 | Nova Sonic audio + Bedrock text scoring; rubric-driven dimensions using synthetic calibration from spec.json |
+| `/test-report` (combined reporting) | 2 | Fetch T&S functional + voice quality scores; aggregate by scenario; run-to-run comparison (both dimensions) |
+| Integration and testing | 1 | End-to-end: /rubric-generation → /test-generate → T&S → /run → /test-report on Julian's ACXD agent |
+| **MVP Total** | **9–12 days** | **~72–96 hrs (28–37% capacity)** |
 
-**Phase 2 (custom voice quality scoring):**
-- `/build` — collectors, merge, inventory, snapshot, PII gate: 3–4 days
-- `/baseline` — CLI reviewer flow, audio playback: 1 day
-- Enhanced `/run` — Nova Sonic + Bedrock custom scoring: 4–5 days
+**Phase 2 (refinement via human calibration):**
+- `/build` — production data collection, PII redaction, golden dataset: 2–3 days
+- `/baseline` — human eval UI, replaces synthetic calibration: 1 day
+- Enhanced `/run` — replace synthetic with human calibration, improve to 90%+: 2–3 days
 - Advanced reporting (human vs. automated comparison): 1 day
-- **Phase 2 total:** 9–11 days (~72–88 hrs, 28–34% capacity)
+- **Phase 2 total:** 6–8 days (~48–64 hrs, 18–25% capacity)
 
-**Effort reduction:** Original plan 26–33 days → T&S-based MVP 6–7 days = **73% reduction**. T&S provides 60–70% of functionality (synthetic customer, test execution, functional correctness evaluation). We provide volume orchestration (1 scenario → 1,000+ tests) and unified reporting.
+**Effort comparison:** 
+- v3 T&S-only MVP: 6-7 days (commodity value: volume orchestration only)
+- v4 Voice Quality MVP: 9-12 days (differentiated value: volume + voice quality scoring)
+- **Decision:** +3-5 days is worth it — demonstrates the actual pain point (voice quality issues that T&S functional evaluation misses)
 
-**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). T&S MVP: 6–7 validation days = ~48–56 hrs = **~1–1.5 months calendar**. Full scope (MVP + Phase 2): 15–18 days = ~120–144 hrs = **~3–4 months**. Fits capacity (260 hrs available through June). **Huge buffer: 54–45% remaining for iteration, unknowns, early adopter support.** Solution review week of Dec 21; build starts January.
+**Capacity:** ~5 hrs/week per builder (2 builders = 10 hrs/week). Voice Quality MVP: 9–12 validation days = ~72–96 hrs = **~2–2.5 months calendar**. Full scope (MVP + Phase 2): 15–20 days = ~120–160 hrs = **~3–4 months**. Fits capacity (260 hrs available through June). **Healthy buffer: 63–54% remaining for iteration, unknowns, early adopter support.** Solution review week of Dec 23; build starts January pending Spike 1 & 2 completion.
 
 **MVP run-cost drivers (Phase 1):**
 - T&S test execution — included in Connect costs, no separate telephony charges
@@ -145,60 +152,70 @@ With AI coding tools (Claude Code, Kiro), code generation is hours not days. The
 
 **Support owner:** Pod (Daniel + Adrian) through MVP. Handoff plan TBD for Slalom-wide adoption.
 
-## 8 · Key metrics  🟢 Drafted — baselines confirmed (G-03, G-04, G-14); G-11 tuning target during `/run` build
+## 8 · Key metrics  🟢 Drafted — baselines confirmed (G-03, G-04, G-14); MVP includes voice quality scoring (Dec 23)
 
 **Baseline collection plan:**
-- **✅ Confirmed (2026-11-25):** Julian interview → G-03 (up to 100 manual calls/change) and G-04 (hours to days per cycle). These anchor the MVP primary metrics (volume and time).
-- **✅ Confirmed (2026-11-25):** Julian interview → G-14 (voice issues regularly escape to real calls — pronunciation, persona, empathy). Qualitative baseline established; formal false-negative rate measured in Phase 2.
-- **Phase 2 tuning target:** Score consistency (G-11) during `/run` development. Define minimum acceptable bar (e.g., 90%+ verdict agreement on repeated runs), then iterate empirically through Nova Sonic prompt tuning, temperature settings, and few-shot example selection.
+- **✅ Confirmed (2026-11-25):** Julian interview → G-03 (up to 100 manual calls/change) and G-04 (hours to days per cycle). These anchor the MVP volume and time metrics.
+- **✅ Confirmed (2026-11-25):** Julian interview → G-14 (voice issues regularly escape to real calls — pronunciation, persona, empathy). Qualitative baseline established; MVP demonstrates voice quality scoring value, Phase 2 measures formal false-negative rate.
+- **MVP target:** Synthetic calibration achieves ~80% accuracy (target, validated during MVP build). Phase 2 improves to 90%+ via human calibration.
 
-**MVP Metrics (Phase 1 — T&S orchestration):**
-
-| Metric | Category | Baseline | Target | By when | How measured |
-|---|---|---|---|---|---|
-| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 1,000+ T&S tests per change | End of MVP | Count T&S test cases generated from Terraform scenarios |
-| Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | End of MVP | Wall-clock time: manual test cycle vs. `/test-generate` → `/test-report` |
-| Edge case / adversarial coverage | Quality | Near zero (manual) | 50+ adversarial/edge scenarios per agent | End of MVP | Count of adversarial/edge scenarios in Terraform spec executed per campaign |
-| Campaign execution time | Efficiency | N/A (manual) | 1,000 tests in <30 minutes | End of MVP | Measure T&S execution time for large campaigns (5 concurrent limit) |
-
-**Phase 2 Metrics (custom scoring):**
+**MVP Metrics (Phase 1 — AI-driven specification + voice quality scoring):**
 
 | Metric | Category | Baseline | Target | By when | How measured |
 |---|---|---|---|---|---|
-| Score consistency (run-to-run) | Reliability | Determined empirically during `/run` build (G-11) | ≥0.90 agreement across repeated runs | During Phase 2 build | Same recordings → same scorer N times → measure verdict variance (custom Nova Sonic + Bedrock scoring) |
-| Agent quality — false negatives | Guardrail | Qualitative — Julian confirmed voice issues regularly escape manual testing (G-14) | ≤5% false negative rate | Post-Phase 2 | Framework scores run → human reviews sample → (pass ∩ human-fail) / total human-fail |
+| Test scenarios generated per agent | Adoption | ~100 manual calls/change (G-03, Julian 2026-11-25) | 1,000+ T&S tests per change | End of MVP | Count T&S test cases generated from spec.json |
+| Time to test a voice agent change | Efficiency | Hours (simple) to days (complex) (G-04, Julian 2026-11-25) | Minutes per change (80%+ reduction) | End of MVP | Wall-clock time: manual cycle vs. /rubric-generation → /test-generate → /run → /test-report |
+| Edge case / adversarial coverage | Quality | Near zero (manual) | 50+ adversarial/edge scenarios per agent | End of MVP | Count of adversarial/edge scenarios in spec.json executed per campaign |
+| **Voice quality defects caught** | **Differentiated value** | **Qualitative (voice issues escape manual — G-14)** | **Demonstrate voice quality scoring catches pronunciation/tone/cadence defects T&S misses** | **End of MVP** | **Identify 5+ voice quality defects in test runs that T&S functional correctness marked as PASS (synthetic calibration, qualitative validation)** |
+
+**Phase 2 Metrics (refinement via human calibration):**
+
+| Metric | Category | Baseline | Target | By when | How measured |
+|---|---|---|---|---|---|
+| Scoring accuracy improvement | Refinement | MVP synthetic calibration (~80% estimated) | ≥90% agreement with human judgment | Post-Phase 2 | Compare automated scores (with human calibration) vs. human baseline |
+| Score consistency (run-to-run) | Reliability | MVP synthetic calibration (~80% estimated) | ≥0.90 verdict agreement (via human calibration) | During Phase 2 build | Same recordings → same scorer N times → measure verdict variance (G-11) |
+| Agent quality — false negatives | Guardrail | MVP qualitative validation | ≤5% false negative rate | Post-Phase 2 | Framework scores run → human reviews sample → (pass ∩ human-fail) / total human-fail |
 | Conversation defect rate | Quality | TBD — human eval baseline | Trend downward across agent iterations | Ongoing Phase 2+ | Flagged defect turns / total turns, tracked per agent version |
 | Human eval throughput | Baseline tool | N/A | 50 recordings scored/hr | During Phase 2 build | `/baseline` CLI usage metrics |
 
-## 9 · Differentiation  🟢 Drafted — updated Dec 21
+## 9 · Differentiation  🟢 Drafted — updated Dec 23 (voice quality MVP)
 **What makes this defensible:**
-1. **AI-driven test generation at scale** — One Terraform scenario expands into 1,000+ T&S test cases across personas, tactics, and adversarial variations. Competitors require manual test creation. 10× volume increase vs. manual testing (100 manual calls → 1,000+ automated).
-2. **T&S orchestration layer** — Built on AWS Testing & Simulation (re:Invent 2026) for ACXD. T&S provides synthetic customer and test execution; we provide volume orchestration (IaC-driven scenario explosion) and unified reporting. Showcases AWS's newest capabilities.
-3. **End-to-end automation** — Single workflow: Terraform scenario definition → automated explosion → T&S execution → aggregated reporting. Testing & Simulation handles call orchestration; we provide scenario intelligence and IaC integration.
-4. **Tests as code** — Scenarios, personas, and rubrics declared in Terraform next to the agent, versioned in the same PR. Change-aware test selection runs only affected scenarios — a prompt change doesn't re-run the whole suite.
-5. **AWS-native scoring (Phase 2)** — Uses Bedrock (Nova Sonic + Claude) for custom quality evaluation beyond T&S expected outcome. No external dependencies. Aligns with AWS partner requirements. Scoring prompts are rubric-driven — domain knowledge lives in spec.json, not framework code.
-6. **Slalom delivery moat** — Reusable across ACXD engagements. Each project sharpens Slalom's expertise — better scenario patterns, refined rubrics, lessons on what assertions catch real defects. Customer data never pooled. Advantage accumulates in framework design and team know-how, not data.
+1. **AI-driven specification generation** — LLM analyzes ACXD agent and generates complete test specs (scenarios + rubric + synthetic calibration) in one pass. Eliminates manual spec authoring. Competitors require manual test creation. One /rubric-generation command → complete testing specification.
+2. **Voice quality scoring in MVP** — Catches pronunciation, tone, cadence, and accuracy defects that T&S expected outcome evaluation misses. This is the **differentiated value** — not commodity volume orchestration, but catching voice nuances manual testing and T&S functional evaluation miss. Nova Sonic (audio) + Bedrock (text) using synthetic calibration for rapid MVP validation.
+3. **T&S orchestration + voice quality** — Built on AWS Testing & Simulation (re:Invent 2026) for ACXD. T&S provides synthetic customer and functional correctness; we add voice quality scoring (pronunciation, tone, cadence, accuracy). Showcases AWS's newest capabilities (T&S + Nova Sonic).
+4. **End-to-end AI-driven workflow** — Single workflow: /rubric-generation (analyzes agent) → spec.json → /test-generate (explosion to 1,000+ tests) → T&S execution → /run (voice quality scoring) → /test-report (combined T&S functional + voice quality). Fully automated from specification to scoring.
+5. **Optional IaC integration** — spec.json can be wrapped in Terraform for versioning next to the agent, but it's not required. Developers can use spec.json directly without Terraform expertise. Change-aware test selection (when using Terraform) runs only affected scenarios.
+6. **AWS-native scoring** — 100% Bedrock (Nova Sonic + Claude) for voice quality evaluation beyond T&S expected outcome. No external dependencies. Aligns with AWS partner requirements. Scoring prompts are rubric-driven — domain knowledge lives in spec.json, not framework code. MVP uses synthetic calibration (~80% target); Phase 2 improves to 90%+ via human calibration.
+7. **Slalom delivery moat** — Reusable across ACXD engagements. Each project sharpens Slalom's expertise — better scenario patterns, refined rubrics, lessons on what voice quality dimensions catch real defects. Customer data never pooled. Advantage accumulates in framework design and team know-how, not data.
 
 ## Coherence check
 - [x] Features ↔ problems — Each problem in block 1 maps to a specific capability in block 4
-- [x] UVP ↔ early adopters — UVP speaks to dev leads building ACXD agents; early adopters are exactly that audience
-- [x] Effort ↔ capacity — T&S-based MVP: 6–7 validation days (48–56 hrs) at 10 hrs/week = ~1–1.5 months. Full scope (MVP + Phase 2): 15–18 days (120–144 hrs) = ~3–4 months. Fits within capacity (260 hrs available through June). **Huge buffer: 54–45% remaining.** Capacity math confirmed in PRD-7 and build-estimates-v3.
-- [x] Metrics ↔ UVP — "1,000+ test scenarios" and "minutes per change" directly validate the UVP claims
+- [x] UVP ↔ early adopters — UVP speaks to dev leads building ACXD agents with voice quality concerns; early adopters are exactly that audience
+- [x] Effort ↔ capacity — Voice Quality MVP: 9–12 validation days (72–96 hrs) at 10 hrs/week = ~2–2.5 months. Full scope (MVP + Phase 2): 15–20 days (120–160 hrs) = ~3–4 months. Fits within capacity (260 hrs available through June). **Healthy buffer: 63–54% remaining.** Capacity math confirmed in PRD-7 and build-estimates-v4.
+- [x] Metrics ↔ UVP — "Voice quality defects caught" and "1,000+ test scenarios in minutes" directly validate the differentiated value UVP claims
 
 ## Riskiest assumption
-⚠️ **T&S SDK programmatic access — TBD (Spike 1 this week, BLOCKS MVP).** The MVP depends on creating and executing test cases via AWS SDK (`@aws-sdk/client-connect`). **Open question:** Can we programmatically create test cases (`CreateTestCaseCommand`), execute them (`StartTestExecutionCommand`), and fetch results via SDK?
+⚠️ **Both Spike 1 (T&S SDK + recordings) AND Spike 2 (Nova Sonic audio quality) BLOCK MVP.** Voice quality MVP depends on: (1) programmatic T&S SDK access, (2) T&S producing S3 recordings for voice quality scoring, and (3) Nova Sonic achieving 80%+ accuracy on pronunciation/tone/cadence detection.
 
 **De-risk plan (Spike 1 — this week, 4-6 hours):**
 1. Validate `@aws-sdk/client-connect` has required test case APIs
 2. Test programmatic test case creation against Julian's ACXD environment
-3. Document T&S API format and output artifacts
-4. Determine: Does T&S produce S3 recordings (enabling Phase 2 audio scoring) or only JSON results?
+3. **Critical:** Determine if T&S produces S3 recordings (voice quality scoring requires this)
+4. Document T&S API format and output artifacts
+
+**De-risk plan (Spike 2 — before build starts, 1-2 days):**
+1. Test Nova Sonic on 10-20 ACXD recordings with known pronunciation/tone/cadence defects
+2. Measure accuracy against expected defect detection
+3. Target: 80%+ accuracy for MVP (Phase 2 improves to 90%+ via human calibration)
 
 **Impact:**
-- ✅ **SDK works** → MVP proceeds as designed (6–7 days)
-- ⚠️ **SDK limited** → Adjust to 100 tests first, demonstrate value (still 6–7 days)
-- ❌ **SDK unavailable** → Fallback: manual test case import (8–10 days)
+- ✅ **Both spikes pass** → Voice Quality MVP proceeds as designed (9–12 days, differentiated value)
+- ⚠️ **Spike 1 fails (no recordings)** → **Revert to v3 T&S-only MVP** (6–7 days, commodity value: volume orchestration only, no voice quality)
+- ⚠️ **Spike 2 fails (Nova Sonic <80%)** → Try 11 Labs (adds 1-2 days) OR **revert to v3 T&S-only MVP** (6–7 days)
+- ❌ **SDK unavailable (Spike 1)** → Fallback: manual test case import (adds 1-2 days vs 9-12)
+
+**Decision gate:** Pre-decide that if Spike 2 fails, default is to revert to v3 T&S-only MVP unless 11 Labs is validated quickly (within 1-2 days).
 
 **Other de-risked assumptions:**
-- ~~**Gemini audio evaluation**~~ → **Validated (Dec 2026 spike)** but reversed due to AWS constraint. Nova Sonic (AWS-native) in Phase 2 instead.
+- ~~**Gemini audio evaluation**~~ → **Validated (Dec 2026 spike)** but reversed due to AWS constraint. Nova Sonic in MVP instead (pending Spike 2 validation).
 - ~~**Transport complexity**~~ → **Eliminated.** T&S provides synthetic customer and test execution. No custom transport needed.
