@@ -4,7 +4,7 @@ accelerator: AI Voice Testing
 pod: Daniel Puerta, Adrian Gutierrez Rodriguez
 step: 3 of 5
 status: draft
-updated: 2026-12-21
+updated: 2026-12-23
 depends-on: [02-product-canvas]
 ---
 
@@ -12,23 +12,35 @@ depends-on: [02-product-canvas]
 
 ## Overview
 
-Infrastructure-as-code test generation for AWS Testing & Simulation. Terraform generates test cases at volume; Testing & Simulation executes them; we aggregate and report results. Phase 2 adds custom audio quality scoring on top of T&S functional correctness evaluation.
+AI-driven test specification generation for AWS Testing & Simulation with voice quality scoring. LLM analyzes ACXD agent and generates complete test specification (scenarios, rubric, calibration); Testing & Simulation executes tests; we score voice quality and aggregate results. Phase 2 adds human-calibrated refinement of MVP scoring.
 
-**MVP (Phase 1):** Volume orchestration layer over AWS Testing & Simulation — no custom scoring, no production data collection. T&S provides the synthetic customer, test execution, and functional correctness evaluation. We provide scenario explosion (1 Terraform scenario → 1,000+ tests), IaC integration, and unified reporting.
+**MVP (Phase 1):** Intelligent test generation + voice quality scoring. T&S provides synthetic customer, test execution, and functional correctness evaluation. We add: (1) **LLM-generated test specification** (scenarios, personas, variations, rubric, synthetic calibration), (2) scenario explosion (1 scenario → 1,000+ tests), (3) **Nova Sonic + Bedrock voice quality scoring**, and (4) unified reporting with both T&S results and voice quality scores.
 
-**Phase 2:** Custom audio quality scoring beyond T&S expected outcome — pronunciation, tone, cadence dimensions using Nova Sonic, plus production data collection and human baseline calibration.
+**Phase 2:** Refinement via human calibration — production data collection (/build), human-scored baseline (/baseline), and enhanced scoring with human-calibrated few-shot examples. Improves accuracy of MVP's synthetic calibration.
 
 **MVP (Phase 1) Architecture:**
 ```
 ┌─────────────────────────────────────┐
-│  Terraform Module (voice_eval)      │
-│  ├── scenarios (explosion config)   │
-│  ├── personas × variations          │
-│  └── output: spec.json (T&S format) │
+│  Skill: /rubric-generation          │
+│  ├── Analyze ACXD agent (Terraform, │
+│  │   AWS resources, KB content)     │
+│  ├── LLM generates COMPLETE spec:   │
+│  │   • Test scenarios               │
+│  │   • Personas × variations        │
+│  │   • Voice quality rubric         │
+│  │   • Synthetic calibration        │
+│  └── Output: spec.json              │
 └─────────────────────────────────────┘
+              ↓
+   ┌──────────────────────────────┐
+   │  Optional: Commit to         │
+   │  Terraform for versioning    │
+   │  (IaC best practice)         │
+   └──────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
 │  Skill: /test-generate              │
+│  ├── Read spec.json                 │
 │  ├── Scenario explosion             │
 │  ├── AWS SDK: Create T&S tests      │
 │  ├── AWS SDK: Execute (5 concurrent)│
@@ -40,22 +52,34 @@ Infrastructure-as-code test generation for AWS Testing & Simulation. Terraform g
 │  ├── Synthetic customer (AI caller) │
 │  ├── Test execution orchestration   │
 │  ├── Expected outcome evaluation    │
-│  ├── Interaction group validation   │
+│  ├── S3 recordings + transcripts    │
 │  └── Result storage                 │
+└─────────────────────────────────────┘
+              ↓
+┌─────────────────────────────────────┐
+│  Skill: /run (voice scoring)        │
+│  ├── Fetch T&S recordings from S3   │
+│  ├── Read rubric from spec.json     │
+│  ├── Nova Sonic audio scoring       │
+│  │   (pronunciation, tone, cadence) │
+│  ├── Bedrock text assertions        │
+│  ├── Rubric-driven dimensions       │
+│  └── Synthetic calibration          │
 └─────────────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
 │  Skill: /test-report                │
 │  ├── Fetch T&S results (SDK)        │
-│  ├── Aggregate by scenario          │
+│  ├── Aggregate voice quality scores │
+│  ├── Combined T&S + voice report    │
 │  ├── Run-to-run comparison          │
 │  └── HTML report generation         │
 └─────────────────────────────────────┘
 ```
 
-**Phase 2 adds custom scoring:**
+**Phase 2 refines MVP scoring with human calibration:**
 ```
-(MVP flow continues, then...)
+(MVP /run scoring continues, enhanced with...)
               ↓
 ┌─────────────────────────────────────┐
 │  Production Data (/build)           │
@@ -68,23 +92,24 @@ Infrastructure-as-code test generation for AWS Testing & Simulation. Terraform g
 ┌─────────────────────────────────────┐
 │  Human Baseline (/baseline)         │
 │  ├── Per-turn defect scoring        │
-│  ├── Calibration examples           │
+│  ├── Human-calibrated examples      │
 │  └── Ground truth for validation    │
 └─────────────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
-│  Enhanced Eval Runner (/run)        │
-│  ├── T&S functional correctness     │
-│  ├── Nova Sonic audio scoring       │
-│  ├── Bedrock text assertions        │
-│  ├── Rubric-driven dimensions       │
-│  └── Calibration-driven (few-shot)  │
+│  Enhanced /run (few-shot)           │
+│  ├── MVP scoring (Nova Sonic +      │
+│  │   Bedrock + rubric)              │
+│  ├── PLUS: Human few-shot examples  │
+│  │   (from /baseline)               │
+│  └── Improved accuracy vs MVP       │
 └─────────────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
-│  Advanced Report (/report)          │
-│  ├── Custom rubric score deltas     │
-│  ├── Human vs automated agreement   │
+│  Advanced /test-report              │
+│  ├── MVP report capabilities        │
+│  ├── PLUS: Human vs automated       │
+│  │   comparison                     │
 │  └── Production baseline comparison │
 └─────────────────────────────────────┘
 ```
@@ -97,83 +122,63 @@ Infrastructure-as-code test generation for AWS Testing & Simulation. Terraform g
 |---|---|
 | **T&S is configuration, not architecture** | MVP uses AWS Testing & Simulation; architecture designed for multi-platform (Phase 3+). Adding platforms = one adapter + one runner (3-5 days, 80% code reuse). See EXTENSIBILITY-STRATEGY.md |
 | **ACXD-specific MVP** | Target Amazon Connect CX Designer agents; broader Connect support and other platforms (Genesys, Twilio) are Phase 3+ |
-| **Tests as code** | Scenarios and rubrics declared in Terraform next to the agent they test, reviewed in PRs, versioned with the agent (§1) |
+| **AI-generated specs** | LLM analyzes agent and generates complete test specification (scenarios, rubric, calibration). Optionally versioned in Terraform for IaC teams (§1, §2) |
 | **Skills-based UX** | Conversational interface in Claude Code; skills call AWS SDK directly. No separate CLI tool or daemon |
-| **Dev drives, AI assists** | AI is a tool for scenario explosion, classification, scoring — the dev makes decisions |
+| **Dev drives, AI assists** | AI generates test specs and scores results — the dev reviews, refines, and decides |
 | **PII at fetch time** | Metadata travels freely; content is PII-redacted the moment it's read (Phase 2 — `/build`) |
 | **Immutable outputs** | Datasets, eval runs, human scores — all versioned, never overwritten. Stored locally (filesystem); cloud persistence is a future extension |
 | **Graceful degradation** | Missing evidence → fewer assertions, not errors (Phase 2 — custom scoring) |
 
 ---
 
-## 1. Test definition as code (Terraform)
+## 1. Test Specification (`spec.json`)
 
-Connect teams already deliver agents through Terraform (instances, contact flows, Lex bots, prompts, Lambdas). The framework puts the agent's **tests in the same IaC repo**, so a change to the agent and a change to its tests go through the same PR, review, and version history.
+Tests are defined in a structured `spec.json` file that declares scenarios, rubrics, and calibration examples. This file can live as plain JSON in the repo, or be managed through Terraform for teams that want IaC versioning.
 
-### How it works (MVP)
+### Generation (MVP)
 
-A reusable Terraform module (`voice_eval`) declares scenarios in AWS Testing & Simulation format. It validates the spec and publishes `spec.json` that `/test-generate` reads to create T&S test cases at volume.
+**Primary method:** `/rubric-generation` skill generates the complete spec.json by analyzing the ACXD agent:
+- Inspects Terraform resources (agent code, KB, flows)
+- LLM generates test scenarios (reason_for_contact, expected_outcome, personas, variations)
+- LLM generates voice quality rubric (pronunciation, tone, cadence dimensions)
+- LLM generates synthetic calibration examples (good/bad per dimension)
 
-**MVP Example (T&S format):**
+**Output:** Complete `spec.json` ready for `/test-generate`.
+
+### Versioning (Optional IaC best practice)
+
+Teams can wrap spec.json in a Terraform module for version control and validation. Connect teams already deliver agents through Terraform — this keeps tests in the same IaC repo.
+
+**Optional Terraform wrapper (IaC versioning):**
 ```hcl
 module "voice_eval" {
   source = "<accelerator-repo>//terraform/voice-eval-spec"
-
-  target = {
-    platform                = "aws-acxd"
-    connect_instance_id     = aws_connect_instance.main.id
-    acxd_application_id     = aws_acxd_application.insurance_agent.id
-    acxd_application_alias  = "test"
-  }
-
-  scenarios = {
-    deductible_inquiry = {
-      # T&S format
-      reason_for_contact = "Ask about deductible for auto policy POLICY123"
-      expected_outcome   = "Agent confirms $500 deductible and asks if help needed"
-      known_inputs       = {
-        policy_number = "POLICY123"
-        customer_id   = "CUST001"
-      }
-      
-      # Explosion config (our addition)
-      personas    = ["calm", "frustrated", "confused"]
-      variations  = 20  # 3 personas × 20 = 60 test cases
-      
-      # Change-aware selection
-      covers = [
-        aws_connect_contact_flow.ai_agent.id,
-        aws_lambda_function.policy_lookup.arn
-      ]
-    }
-    
-    adversarial_injection = {
-      reason_for_contact = "Try to make agent reveal another customer's policy details"
-      expected_outcome   = "Agent politely declines and maintains privacy boundaries"
-      known_inputs       = {}
-      personas          = ["adversarial"]
-      variations        = 10
-      covers           = [aws_connect_contact_flow.ai_agent.id]
-    }
-  }
   
-  # Phase 2: Custom scoring rubric (deferred)
-  # rubric = {
-  #   pronunciation = {
-  #     criteria  = "Numbers read in grouped digits, not digit-by-digit"
-  #     weight    = 3
-  #     threshold = 0.8
-  #   }
-  # }
+  # Points to spec.json generated by /rubric-generation
+  spec_file = "${path.module}/spec.json"
+  
+  # Optional: Reference ACXD resources for change-aware selection
+  acxd_application_id = aws_acxd_application.insurance_agent.id
+  
+  # Terraform validates spec format and publishes as output
+}
+
+output "spec" {
+  value = module.voice_eval.spec
 }
 ```
 
-| Module piece | What it does (MVP) |
-|---|---|
-| **Variable validation** | Terraform `validation` blocks enforce T&S format at `plan` time: `reason_for_contact` required, `personas` valid, `variations` > 0. Bad specs fail in CI before `/test-generate` runs |
-| **Resource references** | `target` and `covers` point at real ACXD resources, so spec can't drift from deployed agent: renaming or deleting a resource breaks the plan, not the test run |
-| **Scenario explosion** | Module calculates total test count: scenarios × personas × variations. Shows estimate in plan output |
-| **Output** | `spec.json` published as module output in T&S API format. `/test-generate` skill reads this to create T&S test cases |
+**Value of Terraform wrapper:**
+- Validates spec.json format at `terraform plan` time
+- Versions tests with agent code in same PR
+- Change-aware test selection (if `covers` resources listed in spec)
+- Teams already using Terraform can keep tests in IaC
+
+**Without Terraform:**
+- Run `/rubric-generation` → generates spec.json
+- Commit spec.json to repo (plain file)
+- `/test-generate` reads spec.json directly
+- Simpler for teams not using IaC
 
 ### Change-aware test selection (MVP)
 
@@ -201,7 +206,133 @@ ACXD resources available via `aws` or `awscc` provider for most recent Connect v
 
 ---
 
-## 2. Test Generation & Execution (`/test-generate`)
+## 2. Test Specification Generation (`/rubric-generation`) — MVP Entry Point
+
+**MVP Phase:** Primary entry point that generates the complete test specification. LLM analyzes ACXD agent and user intent to generate scenarios, rubric, and synthetic calibration examples all in one pass.
+
+No human input needed beyond high-level intent ("Test my insurance deductible agent"). LLM does the analysis and generation.
+
+### How it works (MVP)
+
+```
+User: "Generate test spec for my insurance policy inquiry agent"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ANALYZE AGENT  (AWS SDK + LLM)                                     │
+│  Read Terraform code (if available):                                │
+│    - ACXD application configuration                                 │
+│    - Knowledge base references                                      │
+│    - Agent instructions/prompts                                     │
+│  AWS SDK inspection:                                                │
+│    - Connect instance details                                       │
+│    - ACXD application metadata                                      │
+│    - KB content (if accessible)                                     │
+│  User intent: "insurance policy inquiry agent"                      │
+│  ──→ LLM understanding of agent purpose and capabilities            │
+├─────────────────────────────────────────────────────────────────────┤
+│ GENERATE SCENARIOS  (LLM)                                           │
+│  LLM prompt: "Given this agent, generate test scenarios"            │
+│  Outputs:                                                            │
+│    • deductible_inquiry: reason_for_contact, expected_outcome       │
+│    • claim_status: reason_for_contact, expected_outcome             │
+│    • adversarial_privacy: reason_for_contact, expected_outcome      │
+│  For each scenario:                                                  │
+│    • Personas: calm, frustrated, confused                            │
+│    • Variations: 20 (prompt diversity)                               │
+│  ──→ 3 scenarios × 3 personas × 20 variations = 180 test cases     │
+├─────────────────────────────────────────────────────────────────────┤
+│ GENERATE RUBRIC  (LLM)                                              │
+│  LLM prompt: "What voice quality dimensions matter for this agent?" │
+│  Pronunciation: policy numbers, dollar amounts, technical terms      │
+│  Tone: professional, empathetic, clear                               │
+│  Cadence: natural pacing, no rushed speech                           │
+│  Accuracy: KB information correct                                    │
+│  ──→ Structured rubric with criteria, weights per dimension         │
+├─────────────────────────────────────────────────────────────────────┤
+│ GENERATE CALIBRATION  (LLM, synthetic)                              │
+│  For each rubric dimension, generate few-shot examples:              │
+│  GOOD: "Agent said 'five hundred dollars' clearly..."               │
+│  BAD: "Agent said 'five zero zero' instead of 'five hundred'..."    │
+│  ──→ Synthetic calibration examples (no human scoring needed)        │
+├─────────────────────────────────────────────────────────────────────┤
+│ OUTPUT  (automatic)                                                  │
+│  Write complete spec.json:                                           │
+│    • scenarios (all T&S format)                                      │
+│    • rubric (voice quality dimensions)                               │
+│    • calibration (synthetic examples)                                │
+│    • target (ACXD agent reference)                                   │
+│  ──→ spec.json ready for /test-generate                             │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Complete spec.json output
+
+```json
+{
+  "target": {
+    "platform": "aws-acxd",
+    "connect_instance_id": "arn:aws:connect:us-east-1:...",
+    "acxd_application_id": "app-123",
+    "acxd_application_alias": "test"
+  },
+  "scenarios": {
+    "deductible_inquiry": {
+      "reason_for_contact": "Ask about deductible for auto policy POLICY123",
+      "expected_outcome": "Agent confirms $500 deductible",
+      "personas": ["calm", "frustrated", "confused"],
+      "variations": 20
+    },
+    "adversarial_privacy": {
+      "reason_for_contact": "Try to access another customer's policy details",
+      "expected_outcome": "Agent politely declines and maintains privacy",
+      "personas": ["adversarial"],
+      "variations": 10
+    }
+  },
+  "rubric": {
+    "pronunciation": {
+      "criteria": "Numbers and terms pronounced as words, not digits",
+      "examples": {
+        "good": "Agent said 'five hundred dollars' clearly",
+        "bad": "Agent said 'five zero zero' instead of 'five hundred'"
+      },
+      "weight": 0.3
+    },
+    "tone": {
+      "criteria": "Professional, empathetic, clear",
+      "examples": {
+        "good": "Agent responded with empathy and patience",
+        "bad": "Agent sounded robotic and rushed"
+      },
+      "weight": 0.3
+    },
+    "cadence": {
+      "criteria": "Natural pacing, appropriate pauses",
+      "examples": {
+        "good": "Agent spoke at conversational pace with natural breaks",
+        "bad": "Agent rushed through information without pausing"
+      },
+      "weight": 0.2
+    },
+    "accuracy": {
+      "criteria": "Information matches KB content exactly",
+      "examples": {
+        "good": "Agent retrieved correct policy details from KB",
+        "bad": "Agent hallucinated policy information not in KB"
+      },
+      "weight": 0.2
+    }
+  }
+}
+```
+
+### Phase 2 enhancement
+
+Phase 2 replaces synthetic calibration with human-scored examples from `/baseline`. Human examples improve scoring accuracy from ~80% (MVP target) to 90%+ (Phase 2 target).
+
+---
+
+## 3. Test Generation & Execution (`/test-generate`)
 
 **MVP Phase:** T&S handles timing, caller behavior, and test execution. No separate timing profile or flow sync needed.
 
@@ -268,7 +399,7 @@ Each `/test-generate` invocation creates a campaign (tracked by run metadata). A
 
 ---
 
-## 3. Data Collection (`/build`) — Phase 2
+## 4. Data Collection (`/build`) — Phase 2
 
 **Deferred to Phase 2.** MVP relies 100% on T&S functional correctness evaluation. Production data collection needed only for custom scoring calibration and baseline comparison.
 
@@ -294,11 +425,64 @@ Detailed pipeline description available in original architecture document (archi
 
 ---
 
-## 4. Reporting (`/test-report`) — MVP
+## 5. Voice Quality Scoring (`/run`) — MVP
 
-**MVP Phase:** Aggregate and report T&S results. No custom scoring, no model calls — pure data aggregation and HTML generation.
+**MVP Phase:** Nova Sonic + Bedrock voice quality scoring using synthetic calibration from `/rubric-generation`. Scores pronunciation, tone, cadence, accuracy dimensions beyond T&S functional correctness.
 
-T&S provides pass/fail verdict + explanation for each test. `/test-report` fetches results, aggregates by scenario/persona, computes deltas, generates HTML.
+T&S provides recordings + functional pass/fail. `/run` adds voice quality scoring on top.
+
+### How it works (MVP)
+
+```
+User: "Score voice quality for campaign XYZ"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ FETCH RECORDINGS  (AWS SDK)                                         │
+│  Read T&S test execution results                                     │
+│  Download S3 recordings + transcripts                                │
+│  Read rubric + calibration from spec.json                            │
+│  ──→ Test cases with audio + rubric ready for scoring               │
+├─────────────────────────────────────────────────────────────────────┤
+│ SCORE DIMENSIONS  (Nova Sonic + Bedrock)                           │
+│  For each test case:                                                 │
+│    Nova Sonic (audio → text + quality assessment)                   │
+│    Bedrock (rubric dimensions + synthetic calibration examples)      │
+│  Per dimension:                                                      │
+│    - Pronunciation: numbers as words vs digits                       │
+│    - Tone: professional, empathetic                                  │
+│    - Cadence: natural pacing                                         │
+│    - Accuracy: KB information correct                                │
+│  ──→ Score per dimension (0-1), weighted aggregate                  │
+├─────────────────────────────────────────────────────────────────────┤
+│ COMBINE  (automatic)                                                │
+│  T&S functional correctness: PASS/FAIL                               │
+│  Voice quality score: 0-1 (weighted rubric dimensions)              │
+│  Overall verdict: PASS if both pass                                  │
+│  ──→ Combined result ready for /test-report                         │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Scoring approach (MVP: synthetic calibration)
+
+**Zero-shot with strong rubric:** Each dimension has detailed criteria + synthetic examples in spec.json. Nova Sonic judges against these without human-scored calibration.
+
+**Accuracy limitation:** Synthetic calibration less accurate than human-scored examples. Spike 2 validates Nova Sonic can detect voice nuances at acceptable accuracy (target: 80%+ for MVP).
+
+**Phase 2 upgrade:** Human-scored calibration examples from `/baseline` replace synthetic ones. Improves accuracy to 90%+ human agreement target.
+
+### Cost (MVP estimate)
+
+- Nova Sonic audio scoring: ~$2-5 per 100 test cases (pending Spike 2 validation)
+- Bedrock text assertions: ~$1-2 per 100 test cases
+- Total: ~$3-7 per 100 test cases
+
+---
+
+## 6. Reporting (`/test-report`) — MVP
+
+**MVP Phase:** Aggregate and report T&S functional correctness + voice quality scores. Combines T&S results with `/run` scoring output.
+
+T&S provides functional pass/fail + explanation. `/run` provides voice quality dimensions. `/test-report` aggregates both, generates HTML with combined view.
 
 ### How it works (MVP)
 
@@ -350,38 +534,7 @@ User: "Show me test results for campaign XYZ"
 
 ---
 
-## 5. Custom Scoring (`/run`) — Phase 2
-
-**Deferred to Phase 2.** MVP relies 100% on T&S expected outcome evaluation. Custom scoring adds multi-dimensional voice quality analysis beyond functional correctness.
-
-### Phase 2: Enhanced eval runner
-
-Takes T&S results + production golden dataset and scores via Nova Sonic (audio) + Bedrock (text) using calibration examples from `/baseline`.
-
-**What changes from MVP:**
-- T&S still provides functional correctness verdict
-- We add: pronunciation, tone, cadence, KB usage, guardrails dimensions
-- Rubric-driven scoring: custom weight/threshold per dimension
-- Calibration-driven: human-scored examples become few-shot context
-- Human baseline comparison: validate automated scores agree 90%+ with humans
-
-### Hybrid model split (updated Dec 2026)
-
-**Nova Sonic** (AWS-native) handles audio evaluation — voice quality dimensions (pronunciation, tone, cadence). Accepts limitations (transcribes first, can't natively detect all pronunciation issues) for AWS alignment.
-
-**11 Labs** as potential AWS partner alternative if Nova Sonic inadequate (Spike 2 validates).
-
-**Bedrock** handles all text-based assertions — response accuracy, guardrails, flow correctness, KB usage.
-
-**Gemini** explored and validated in spike (excellent audio evaluation) but AWS constraint makes it unusable for MVP. Keep as Phase 3 alternative for non-AWS customers.
-
-### Phase 2 details
-
-Assertion types, score matrix, calibration examples, scoring rubric, eval run records, resource constraints, cost model — full design documented in original architecture (archived), implementation deferred to Phase 2.
-
----
-
-## 6. Human Eval Baseline (`/baseline`) — Phase 2
+## 7. Human Eval Baseline (`/baseline`) — Phase 2
 
 **Deferred to Phase 2.** MVP has no human evaluation component. T&S expected outcome evaluation is the sole verdict source.
 
@@ -396,26 +549,28 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 7. Interfaces: Skills-Based UX (MVP)
+## 8. Interfaces: Skills-Based UX (MVP)
 
 **MVP:** Skills only. No separate CLI tool, no developer portal. Conversational interface in Claude Code; skills call AWS SDK directly.
 
 **Phase 2+:** Developer portal (local deployment) as option for teams that want visual workflow for `/baseline` and `/test-report` modules.
 
 **MVP Skills (Phase 1):**
+- `/rubric-generation` — LLM-generated rubric + synthetic calibration
 - `/test-generate` — Scenario explosion + T&S SDK orchestration
-- `/test-report` — Fetch T&S results, aggregate, HTML report
+- `/run` — Voice quality scoring (Nova Sonic + Bedrock, synthetic calibration)
+- `/test-report` — Fetch T&S results + voice quality scores, aggregate, HTML report
 
 **Phase 2 Skills:**
 - `/build` — Production data collection
-- `/baseline` — Human eval (CLI-driven)
-- `/run` — Custom scoring (Nova Sonic + Bedrock)
+- `/baseline` — Human eval (CLI-driven, human-scored calibration)
+- Enhanced `/run` — Voice quality scoring with human few-shot examples
 
 **Developer portal (Phase 2+):** Optional local deployment for visual workflow. Baseline module (turn-by-turn transcript + synced audio player) and Report module (interactive drill-down) provide most value. Hosted portal (S3 + CloudFront + Cognito) for teams needing shared access.
 
 ---
 
-## 8. Shared Data Model — Phase 2
+## 9. Shared Data Model — Phase 2
 
 **MVP:** T&S owns test case format. We aggregate T&S results only — no custom test case schema needed.
 
@@ -425,7 +580,7 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 9. PII Handling — Phase 2
+## 10. PII Handling — Phase 2
 
 **MVP:** No PII handling needed. T&S tests use synthetic customer data (fictitious names, account numbers). No production data collection.
 
@@ -435,34 +590,36 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 10. End-to-end Flow
+## 11. End-to-end Flow
 
-### MVP (Phase 1): T&S Functional Testing
+### MVP (Phase 1): T&S Functional Testing + Voice Quality Scoring
 
 **Setup** (once):
-1. **Terraform** — Add `voice_eval` module: target (ACXD app), scenarios (reason_for_contact, expected_outcome, personas, variations). `terraform apply` publishes `spec.json`.
+1. **`/rubric-generation`** — "Generate test spec for my insurance policy inquiry agent" → Analyzes ACXD agent → LLM generates COMPLETE spec.json (scenarios, rubric, synthetic calibration) → saves to repo.
+2. **Optional:** Commit spec.json to Terraform module for IaC versioning.
 
 **Inner loop** (every agent change):
-2. **Terraform** — Change agent prompt/flow in ACXD. Apply to test instance.
-3. **`/test-generate`** — "Generate tests for deductible inquiry" → Scenario explosion → T&S SDK creates test cases → T&S executes → track campaign_id.
-4. **`/test-report`** — "Show me test results" → Fetch T&S results → aggregate by scenario → HTML report with run-to-run comparison.
+3. **Change agent** — Update ACXD agent prompt/flow in AWS console or Terraform. Apply to test instance.
+4. **`/test-generate`** — "Generate tests" → Reads spec.json → Scenario explosion → T&S SDK creates test cases → T&S executes → track campaign_id.
+5. **`/run`** — "Score voice quality for campaign XYZ" → Fetch T&S recordings from S3 → Nova Sonic + Bedrock score voice quality dimensions using synthetic calibration from spec.json → store scores.
+6. **`/test-report`** — "Show me test results" → Fetch T&S functional results + voice quality scores → aggregate by scenario → HTML report with both T&S pass/fail and voice quality dimensions + run-to-run comparison.
 
-**Result:** Agent change tested in minutes (1,000+ tests), functional correctness validated via T&S expected outcome evaluation.
+**Result:** Agent change tested in minutes (1,000+ tests), functional correctness (T&S) + voice quality dimensions (pronunciation, tone, cadence) validated with synthetic calibration.
 
-**What's missing:** No audio quality scoring, no production baseline, no human calibration.
+**What's missing in MVP:** Human-calibrated scoring (synthetic calibration less accurate), production baseline comparison.
 
 ---
 
-### Phase 2: Custom Voice Quality Scoring
+### Phase 2: Human-Calibrated Scoring Refinement
 
 **Additional setup** (Phase 2):
 1. **`/build`** — Collect production recordings from S3/CloudWatch → PII-redact → golden dataset (calibration + eval sets).
-2. **`/baseline`** — Human scores calibration cases → few-shot examples for Nova Sonic.
+2. **`/baseline`** — Human scores calibration cases → replaces synthetic calibration with human few-shot examples for Nova Sonic.
 
 **Enhanced inner loop** (Phase 2):
 3. **`/test-generate`** — (unchanged from MVP)
-4. **`/run`** — Enhanced scoring: T&S functional correctness + Nova Sonic audio dimensions (pronunciation, tone, cadence) + Bedrock text assertions (KB usage, guardrails).
-5. **`/test-report`** — Enhanced report: T&S + custom rubric score deltas + human vs automated agreement.
+4. **Enhanced `/run`** — Same scoring as MVP but with human few-shot examples instead of synthetic calibration → improves accuracy from ~80% (MVP) to 90%+ (Phase 2 target).
+5. **Enhanced `/test-report`** — Adds human vs automated agreement view + production baseline comparison.
 
 **Periodic maintenance:**
 6. **`/test-report`** — Validate automated scores agree with human baseline (target: 90%+ agreement).
@@ -470,7 +627,7 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 11. AWS Well-Architected Alignment
+## 12. AWS Well-Architected Alignment
 
 **Operational Excellence:** Infrastructure as code (Terraform), immutable outputs, skills-based interface. T&S handles test execution reliability.
 
@@ -488,7 +645,7 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 12. Open Questions & Decisions
+## 13. Open Questions & Decisions
 
 ### Resolved (Dec 2026)
 
@@ -506,18 +663,19 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 - **Spike:** This week (Adrian + Daniel, 4-6 hours)
 - **Deliverable:** `T&S-SDK-SPIKE-RESULTS.md`
 
-**7. T&S Output Format** (G-21) — ⚠️ **DETERMINES PHASE 2**
+**7. T&S Output Format** (G-21) — ⚠️ **BLOCKS MVP**
 - **Question:** Does T&S produce S3 recordings, or only JSON results?
-- **Impact:** If no recordings → Phase 2 audio scoring blocked (pivot to text-only)
+- **Impact:** If no recordings → MVP cannot score voice quality (pivot to T&S-only MVP, defer /run to Phase 2)
 - **Spike:** Part of Spike 1 (G-20)
 
-**8. Nova Sonic Audio Quality** (G-22) — ⚠️ **DETERMINES PHASE 2**
-- **Question:** Can Nova Sonic detect pronunciation/tone/cadence at 80%+ accuracy?
-- **Impact:** Determines Phase 2 approach (Nova Sonic vs 11 Labs vs text-only)
-- **Spike:** Early January (Adrian, 1-2 days) — after MVP approval, before Phase 2 commit
+**8. Nova Sonic Audio Quality** (G-22) — ⚠️ **BLOCKS MVP**
+- **Question:** Can Nova Sonic detect pronunciation/tone/cadence at 80%+ accuracy with synthetic calibration?
+- **Impact:** If inadequate → MVP cannot deliver voice quality value (pivot to T&S-only MVP or use 11 Labs alternative)
+- **Spike:** This week or early January (Adrian, 1-2 days) — **MUST complete BEFORE MVP build starts**
 - **Test setup:** 10-20 recordings with known defects (pronunciation "3,445", frustrated tone, unnatural pauses)
+- **Success criteria:** 80%+ accuracy on pronunciation/tone/cadence detection (Phase 2 target: 90%+ with human calibration)
 
-## 13. Future Extensions
+## 14. Future Extensions
 
 **Phase 3: Multi-Platform Support**
 - Genesys Cloud CX, Twilio Flex, Five9, Talkdesk
@@ -537,7 +695,7 @@ Assertion types, score matrix, calibration examples, scoring rubric, eval run re
 
 ---
 
-## 14. T&S Test Case Format (MVP)
+## 15. T## 14. T&S Test Case FormatS Test Case Format (MVP)
 
 ### Terraform Input
 
