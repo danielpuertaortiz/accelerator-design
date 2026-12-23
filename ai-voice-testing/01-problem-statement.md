@@ -15,7 +15,7 @@ updated: 2026-12-23
 # Problem Statement: AI Voice Testing
 
 ## The statement
-> **Dev leads building voice agents in Amazon Connect CX Designer (ACXD)** struggle to **test and validate agent behavior at scale** because **every voice response must be heard by a human to evaluate conversational quality — capping test volume and leaving adversarial and edge cases uncovered.** This matters now because **enterprises are rapidly shifting from scripted IVR to ACXD agents, and Slalom sees high demand with limited delivery capacity.** We'll know it's solved when **the framework automatically generates and executes 1,000+ test scenarios per agent change, scores them via AWS-native models (including voice quality dimensions), and surfaces failures in minutes** — Julian's team currently runs up to 100 manual calls per change, taking hours (simple) to days (complex). MVP includes AI-driven test specification generation, automated execution via ACXD's Testing & Simulation, and voice quality scoring (pronunciation, tone, cadence, accuracy) using Nova Sonic + Bedrock with synthetic calibration. Phase 2 refines scoring accuracy from ~80% to 90%+ via human calibration.
+> **Dev leads building voice agents in Amazon Connect CX Designer (ACXD)** struggle to **test and validate agent behavior at scale** because **every voice response must be heard by a human to evaluate conversational quality — capping test volume and leaving adversarial and edge cases uncovered.** This matters now because **enterprises are rapidly shifting from scripted IVR to ACXD agents, and Slalom sees high demand with limited delivery capacity.** We'll know it's solved when **the framework automatically generates and executes 1,000+ test scenarios per agent change, scores them via AWS-native models (including voice quality dimensions), and surfaces failures in minutes** — Julian's team currently runs up to 100 manual calls per change, taking hours (simple) to days (complex).
 
 ## 01 · User segment  🟡 Drafted with gaps
 **Primary user:** Dev leads and engineers who build AI voice agents using **Amazon Connect CX Designer (ACXD)** — they configure instructions, actions, knowledge bases, guardrails and handoff rules to human agents. ACXD is AWS's newest agentic voice platform (NLX acquisition). (From Solution 3 notes: persona "Rosa, dev lead")
@@ -66,21 +66,14 @@ The two pains are linked: **a human must hear every voice response to evaluate i
 - Future extensibility to other platforms (Genesys, Twilio) is architectural but not MVP scope
 
 ## 06 · Open questions  🟡 Updated Dec 23
-- [x] ~~Bedrock audio evaluation (G-13)~~ — Answered: Nova Sonic 2.5 transcribes first, can't evaluate voice natively. **Dec 23 decision:** Use Nova Sonic for voice quality scoring in MVP (pronunciation, tone, cadence) using synthetic calibration. Target: ~80% accuracy. Phase 2 improves to 90%+ via human calibration.
-- [x] ~~Gemini hybrid architecture (G-15)~~ — Reversed: AWS constraint prohibits Gemini in MVP pitch. AWS-native models only (Nova Sonic, Bedrock).
-- [x] ~~Transport spike (G-16)~~ — Resolved: Use Testing & Simulation (native ACXD capability from re:Invent 2026) for MVP. Eliminates transport engineering risk.
-- [x] ~~Eval runner approach (G-07)~~ — Updated: Testing & Simulation for orchestration, Nova Sonic for voice quality scoring (pronunciation, tone, cadence), Bedrock for text assertions (accuracy, guardrails, KB usage). Voice quality scoring in MVP, not Phase 2.
-- [x] ~~Developer portal (G-18)~~ — Closed: skills-only for MVP (Julian validated Dec 2026).
 - [x] ~~AWS co-sell / funding alignment (G-02)~~ — Answered: no co-sell assumed for MVP; scoped as customer efficiency
 - [x] ~~Manual testing volume/time baselines (G-03, G-04)~~ — Answered: up to 100 manual calls per change; hours (simple) to days (complex). SME interview, Julian, 2026-11-25.
-- [ ] **T&S recording output (G-21) — BLOCKS MVP** — Does T&S produce S3 recordings for voice quality scoring? Critical: voice quality MVP requires audio recordings. If unavailable, revert to v3 T&S-only MVP (6-7 days, no voice quality). **Spike 1 this week validates.**
-- [ ] **Nova Sonic audio quality (G-22) — BLOCKS MVP** — Can Nova Sonic detect pronunciation/tone/cadence at 80%+ accuracy? Test on 10-20 ACXD recordings with known defects. If <80%, try 11 Labs or revert to v3 T&S-only MVP. **Spike 2 before build starts.**
-- [ ] T&S SDK programmatic access (G-20) — Can we create/execute/fetch test cases via AWS SDK? **Spike 1 this week validates.** Fallback: manual test case import (adds 1-2 days).
-- [ ] Score consistency threshold (G-11) — What run-to-run reproducibility is acceptable with Nova Sonic? Phase 2 target: ≥90% verdict agreement.
 - [ ] Early adopters (G-10) — Who tries this first? Julian's ACXD lab projects available as internal target.
-- [x] ~~Calibration approach for MVP~~ — Answered: Synthetic calibration (LLM-generated examples) for MVP. Phase 2 replaces with human-scored production examples.
+- [ ] Score consistency threshold (G-11) — What run-to-run reproducibility is acceptable for voice quality scoring?
 - Parked: G-05 (edge case coverage) — depends on each business's dataset, not the framework's scope
 - Parked: G-09 (ACXD integration) — now CORE to MVP, not parked
+
+**Note:** Technical validation questions (G-13, G-15, G-16, G-07, G-18, G-20, G-21, G-22) about specific AWS services, model capabilities, and implementation approach have been moved to Canvas "Riskiest assumption" and PRD "Risks and dependencies" sections — those are solution validation, not problem validation.
 
 ## Solution ideas (parked for canvas)
 - Generate test scenarios from Connect flows (JSON) and existing transcripts (Camilo's idea)
