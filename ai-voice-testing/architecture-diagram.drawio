@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="arch" name="Solution Architecture">
-    <mxGraphModel dx="940" dy="616" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="800" math="0" shadow="0">
+    <mxGraphModel dx="818" dy="536" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,10 +11,10 @@
           <mxGeometry height="400" width="480" x="80" y="180" as="geometry" />
         </mxCell>
         <mxCell id="mvp-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;MVP (9-12 days)&lt;/b&gt; — AI Spec + Voice Quality" vertex="1">
-          <mxGeometry height="210" width="450" x="30" y="50" as="geometry" />
+          <mxGeometry height="240" width="450" x="30" y="40" as="geometry" />
         </mxCell>
         <mxCell id="terraform" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#7B42BC;strokeWidth=2;dashed=1;dashPattern=8 8;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;Terraform (Optional)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Wrapper for spec.json&lt;br&gt;versioning (IaC)&lt;/i&gt;" vertex="1">
-          <mxGeometry height="80" width="130" x="50" y="170" as="geometry" />
+          <mxGeometry height="80" width="130" x="45" y="180" as="geometry" />
         </mxCell>
         <mxCell id="generate" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/test-generate&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Reads spec.json&lt;br&gt;Scenario explosion&lt;br&gt;T&amp;S SDK integration&lt;/i&gt;" vertex="1">
           <mxGeometry height="100" width="120" x="220" y="80" as="geometry" />
@@ -23,10 +23,10 @@
           <mxGeometry height="100" width="110" x="230" y="190" as="geometry" />
         </mxCell>
         <mxCell id="p2-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF;strokeColor=#C62828;strokeWidth=2;dashed=1;dashPattern=8 8;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;Phase 2 (6-8 days)&lt;/b&gt; — Human Calibration Refinement" vertex="1">
-          <mxGeometry height="120" width="420" x="30" y="270" as="geometry" />
+          <mxGeometry height="110" width="420" x="30" y="285" as="geometry" />
         </mxCell>
         <mxCell id="build-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=10;dashed=1;" value="&lt;b&gt;/build&lt;/b&gt;&lt;br&gt;Production data&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;PII redaction&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="100" x="60" y="310" as="geometry" />
+          <mxGeometry height="55" width="100" x="60" y="320" as="geometry" />
         </mxCell>
         <mxCell id="run-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCCBC;strokeColor=#D84315;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/run&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Voice quality scoring&lt;br&gt;Nova Sonic + Bedrock&lt;br&gt;(synthetic calibration)&lt;/i&gt;" vertex="1">
           <mxGeometry height="100" width="130" x="300" y="80" as="geometry" />
@@ -35,7 +35,7 @@
           <mxGeometry height="120" width="160" x="50" y="80" as="geometry" />
         </mxCell>
         <mxCell id="baseline-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=10;dashed=1;" value="&lt;b&gt;/baseline&lt;/b&gt;&lt;br&gt;Human calibration&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Replaces synthetic&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="110" x="170" y="310" as="geometry" />
+          <mxGeometry height="55" width="110" x="170" y="320" as="geometry" />
         </mxCell>
         <mxCell id="ts-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=3;fontSize=14;verticalAlign=top;spacingTop=8;fontStyle=1" value="&lt;b&gt;AWS Testing &amp; Simulation&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10pt&quot;&gt;(ACXD native capability)&lt;/i&gt;" vertex="1">
           <mxGeometry height="260" width="400" x="660" y="180" as="geometry" />
