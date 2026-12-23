@@ -1,38 +1,41 @@
 <mxfile host="app.diagrams.net">
   <diagram id="arch" name="Solution Architecture">
-    <mxGraphModel dx="882" dy="578" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="800" math="0" shadow="0">
+    <mxGraphModel dx="940" dy="616" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;fontSize=12;fontColor=#333333;align=center;" value="&lt;b style=&quot;font-size:18pt&quot;&gt;AI Voice Testing for ACXD&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12pt&quot;&gt;IaC-driven orchestration layer for AWS Testing &amp; Simulation&lt;/span&gt;" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=12;fontColor=#333333;align=center;" value="&lt;b style=&quot;font-size:18pt&quot;&gt;AI Voice Testing for ACXD&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12pt&quot;&gt;AI-driven specification generation + voice quality scoring via Testing &amp; Simulation&lt;/span&gt;" vertex="1">
           <mxGeometry height="80" width="1520" x="40" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="solution" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;fontSize=14;verticalAlign=top;spacingTop=8;fontStyle=1" value="&lt;b&gt;Our Solution&lt;/b&gt; — IaC-driven Test Orchestration" vertex="1">
+        <mxCell id="solution" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;fontSize=14;verticalAlign=top;spacingTop=8;fontStyle=1" value="&lt;b&gt;Our Solution&lt;/b&gt; — AI Specification + Voice Quality Scoring" vertex="1">
           <mxGeometry height="400" width="480" x="80" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="mvp-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;MVP (6-7 days)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="150" width="420" x="30" y="50" as="geometry" />
+        <mxCell id="mvp-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;MVP (9-12 days)&lt;/b&gt; — AI Spec + Voice Quality" vertex="1">
+          <mxGeometry height="210" width="450" x="30" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="terraform" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#7B42BC;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;Terraform Module&lt;/b&gt;&lt;br&gt;voice_eval&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;• Test scenarios (HCL)&lt;br&gt;• ACXD agent reference&lt;br&gt;• spec.json (T&amp;S format)&lt;/i&gt;" vertex="1">
-          <mxGeometry height="100" width="150" x="50" y="80" as="geometry" />
+        <mxCell id="terraform" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#7B42BC;strokeWidth=2;dashed=1;dashPattern=8 8;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;Terraform (Optional)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Wrapper for spec.json&lt;br&gt;versioning (IaC)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="130" x="50" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="generate" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/test-generate&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Scenario explosion&lt;br&gt;AWS SDK integration&lt;br&gt;Campaign exec&lt;/i&gt;" vertex="1">
-          <mxGeometry height="100" width="100" x="210" y="80" as="geometry" />
+        <mxCell id="generate" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/test-generate&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Reads spec.json&lt;br&gt;Scenario explosion&lt;br&gt;T&amp;S SDK integration&lt;/i&gt;" vertex="1">
+          <mxGeometry height="100" width="120" x="220" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="report" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/test-report&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Result aggregation&lt;br&gt;Run comparison&lt;br&gt;HTML output&lt;/i&gt;" vertex="1">
-          <mxGeometry height="100" width="100" x="320" y="80" as="geometry" />
+        <mxCell id="report" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/test-report&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;T&amp;S functional +&lt;br&gt;voice quality scores&lt;br&gt;Run comparison&lt;/i&gt;" vertex="1">
+          <mxGeometry height="100" width="110" x="230" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="p2-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF;strokeColor=#C62828;strokeWidth=2;dashed=1;dashPattern=8 8;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;Phase 2 (9-11 days)&lt;/b&gt; — Custom Audio Quality" vertex="1">
-          <mxGeometry height="150" width="420" x="30" y="230" as="geometry" />
+        <mxCell id="p2-box" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF;strokeColor=#C62828;strokeWidth=2;dashed=1;dashPattern=8 8;fontSize=12;verticalAlign=top;spacingTop=5;fontStyle=1" value="&lt;b&gt;Phase 2 (6-8 days)&lt;/b&gt; — Human Calibration Refinement" vertex="1">
+          <mxGeometry height="120" width="420" x="30" y="270" as="geometry" />
         </mxCell>
-        <mxCell id="build-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=10;dashed=1;" value="&lt;b&gt;/build&lt;/b&gt;&lt;br&gt;Golden dataset&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;PII redaction · partition&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="50" y="265" as="geometry" />
+        <mxCell id="build-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=10;dashed=1;" value="&lt;b&gt;/build&lt;/b&gt;&lt;br&gt;Production data&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;PII redaction&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="100" x="60" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="baseline-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=10;dashed=1;" value="&lt;b&gt;/baseline&lt;/b&gt;&lt;br&gt;Human eval UI&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Audio playback · scoring&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="190" y="265" as="geometry" />
+        <mxCell id="run-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCCBC;strokeColor=#D84315;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/run&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Voice quality scoring&lt;br&gt;Nova Sonic + Bedrock&lt;br&gt;(synthetic calibration)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="100" width="130" x="300" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="run-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B656;fontSize=10;dashed=1;" value="&lt;b&gt;/run (enhanced)&lt;/b&gt;&lt;br&gt;AI scoring&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Nova Sonic + Bedrock&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="100" x="330" y="265" as="geometry" />
+        <mxCell id="rubric-gen" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=8;" value="&lt;b&gt;/rubric-generation&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;LLM analyzes agent&lt;br&gt;Generates spec.json&lt;br&gt;(scenarios + rubric + calibration)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="50" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-skill" parent="solution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=10;dashed=1;" value="&lt;b&gt;/baseline&lt;/b&gt;&lt;br&gt;Human calibration&lt;br&gt;&lt;i style=&quot;font-size:9px&quot;&gt;Replaces synthetic&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="110" x="170" y="310" as="geometry" />
         </mxCell>
         <mxCell id="ts-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=3;fontSize=14;verticalAlign=top;spacingTop=8;fontStyle=1" value="&lt;b&gt;AWS Testing &amp; Simulation&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10pt&quot;&gt;(ACXD native capability)&lt;/i&gt;" vertex="1">
           <mxGeometry height="260" width="400" x="660" y="180" as="geometry" />
@@ -58,14 +61,14 @@
         <mxCell id="acxd-desc" parent="acxd-box" style="text;html=1;fontSize=11;fontColor=#333333;align=center;" value="&lt;b&gt;Example:&lt;/b&gt;&lt;br&gt;Any Company Insurance&lt;br&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;• Voice agent&lt;br&gt;• Policy inquiries&lt;br&gt;• Multi-turn conversations&lt;/i&gt;" vertex="1">
           <mxGeometry height="120" width="160" x="20" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="aws-services" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;fontSize=13;verticalAlign=top;spacingTop=5;fontStyle=1;dashed=1;dashPattern=8 8;" value="&lt;b&gt;AWS AI/ML Services&lt;/b&gt; (Phase 2)" vertex="1">
+        <mxCell id="aws-services" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FFEBEE;strokeColor=#C62828;strokeWidth=3;fontSize=13;verticalAlign=top;spacingTop=5;fontStyle=1;" value="&lt;b&gt;AWS AI/ML Services&lt;/b&gt; (Voice Quality Scoring - MVP)" vertex="1">
           <mxGeometry height="140" width="680" x="660" y="500" as="geometry" />
         </mxCell>
-        <mxCell id="nova" parent="aws-services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=11;" value="&lt;b&gt;Nova Sonic&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Audio transcription&lt;br&gt;+ quality evaluation&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="130" x="40" y="50" as="geometry" />
+        <mxCell id="nova" parent="aws-services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D84315;fontSize=11;" value="&lt;b&gt;Nova Sonic&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Audio scoring&lt;br&gt;(pronunciation, tone, cadence)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="150" x="40" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="bedrock" parent="aws-services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=11;" value="&lt;b&gt;Bedrock&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Text analysis&lt;br&gt;+ LLM evaluation&lt;/i&gt;" vertex="1">
-          <mxGeometry height="60" width="130" x="200" y="50" as="geometry" />
+        <mxCell id="bedrock" parent="aws-services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D84315;fontSize=11;" value="&lt;b&gt;Bedrock&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Text scoring&lt;br&gt;(accuracy, guardrails, KB)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="150" x="210" y="40" as="geometry" />
         </mxCell>
         <mxCell id="s3" parent="aws-services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F8624;fontSize=11;" value="&lt;b&gt;S3&lt;/b&gt;&lt;br&gt;&lt;i style=&quot;font-size:10px&quot;&gt;Recordings&lt;br&gt;Transcripts&lt;/i&gt;" vertex="1">
           <mxGeometry height="60" width="130" x="360" y="50" as="geometry" />
